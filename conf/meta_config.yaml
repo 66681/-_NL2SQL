@@ -1,0 +1,3844 @@
+tables:
+  # ============================================================
+  # 基础维度域 (dim) - 5 tables
+  # ============================================================
+
+  - name: dim_audio_category
+    role: dim
+    description: 音频内容分类维表，定义听书平台的频道、一级分类和二级分类，通过 parent_id 自关联形成三级分类树。
+    columns:
+      - name: id
+        role: primary_key
+        description: 分类主键 ID
+        alias: [分类ID, category_id]
+        sync: false
+
+      - name: parent_id
+        role: foreign_key
+        description: 父分类 ID，关联 dim_audio_category.id，顶级分类为空
+        alias: [父分类ID, 上级分类]
+        sync: false
+
+      - name: category_code
+        role: default
+        description: 分类编码，业务唯一标识
+        alias: [分类编码, category_code]
+        sync: true
+
+      - name: category_name
+        role: default
+        description: 分类名称
+        alias: [分类名称, 分类名, category_name]
+        sync: true
+
+      - name: category_level
+        role: default
+        description: 分类层级，1=频道 2=一级分类 3=二级分类
+        alias: [分类层级, 层级]
+        sync: true
+
+      - name: category_type
+        role: default
+        description: 分类类型，audiobook=有声书 program=主播节目 podcast=播客 radio=音频电台 course=知识课程
+        alias: [分类类型, 内容类型, category_type]
+        sync: true
+
+      - name: sort_no
+        role: default
+        description: 排序号，同一父分类下从小到大展示
+        alias: [排序号, 排序, sort_order]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志, enabled]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间, 新建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间, 修改时间, 最后更新时间]
+        sync: true
+
+  - name: dim_content_tag
+    role: dim
+    description: 内容标签维表，定义专辑和章节可复用的内容标签，包括题材、风格、收听场景、适听人群和专题主题。
+    columns:
+      - name: id
+        role: primary_key
+        description: 标签主键 ID
+        alias: [标签ID, tag_id]
+        sync: false
+
+      - name: parent_id
+        role: foreign_key
+        description: 父标签 ID，关联 dim_content_tag.id，标签组为空
+        alias: [父标签ID, 上级标签]
+        sync: false
+
+      - name: tag_code
+        role: default
+        description: 标签编码，业务唯一标识
+        alias: [标签编码, tag_code]
+        sync: true
+
+      - name: tag_name
+        role: default
+        description: 标签名称
+        alias: [标签名称, 标签名, tag_name]
+        sync: true
+
+      - name: tag_type
+        role: default
+        description: 标签类型，genre=题材 style=风格 scene=收听场景 audience=适听人群 topic=专题主题
+        alias: [标签类型, tag_type]
+        sync: true
+
+      - name: sort_no
+        role: default
+        description: 排序号，同一父标签下从小到大展示
+        alias: [排序号, 排序]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间, 修改时间]
+        sync: true
+
+  - name: dim_channel
+    role: dim
+    description: 渠道维表，定义用户访问、播放、下单和支付来源，包括 App、Web、小程序、车载端和合作渠道。
+    columns:
+      - name: id
+        role: primary_key
+        description: 渠道主键 ID
+        alias: [渠道ID, channel_id]
+        sync: false
+
+      - name: channel_code
+        role: default
+        description: 渠道编码，业务唯一标识
+        alias: [渠道编码, channel_code]
+        sync: true
+
+      - name: channel_name
+        role: default
+        description: 渠道名称
+        alias: [渠道名称, 渠道名, channel_name]
+        sync: true
+
+      - name: channel_type
+        role: default
+        description: 渠道类型，app=移动App web=网站 mini_program=小程序 vehicle=车载端 partner=合作渠道
+        alias: [渠道类型, 渠道分类, channel_type]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: dim_language
+    role: dim
+    description: 语言维表，定义专辑和章节使用的音频语言，如普通话、粤语、英语等。
+    columns:
+      - name: id
+        role: primary_key
+        description: 语言主键 ID
+        alias: [语言ID, language_id]
+        sync: false
+
+      - name: language_code
+        role: default
+        description: 语言编码，业务唯一标识
+        alias: [语言编码, language_code]
+        sync: true
+
+      - name: language_name
+        role: default
+        description: 语言名称
+        alias: [语言名称, 语言名, language_name]
+        sync: true
+
+      - name: sort_no
+        role: default
+        description: 排序号，用于前端语言筛选展示
+        alias: [排序号, 排序]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: dim_currency
+    role: dim
+    description: 币种维表，定义交易金额、结算金额和退款金额使用的币种及其精度。
+    columns:
+      - name: id
+        role: primary_key
+        description: 币种主键 ID
+        alias: [币种ID, currency_id]
+        sync: false
+
+      - name: currency_code
+        role: default
+        description: 币种代码，业务唯一标识，如 CNY、USD
+        alias: [币种编码, 货币代码, currency_code]
+        sync: true
+
+      - name: currency_name
+        role: default
+        description: 币种名称
+        alias: [币种名称, 货币名称, currency_name]
+        sync: true
+
+      - name: symbol
+        role: default
+        description: 币种符号，如 ¥、$
+        alias: [币种符号, 货币符号, currency_symbol]
+        sync: true
+
+      - name: precision_scale
+        role: default
+        description: 金额精度位数，人民币等常规法币使用 2 位小数
+        alias: [精度位数, 小数位数, precision]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  # ============================================================
+  # 用户会员域 (user) - 7 tables
+  # ============================================================
+
+  - name: user_account
+    role: user
+    description: 用户账号主表，存储昵称、手机号、邮箱、注册渠道和账号状态等登录身份和基础资料。
+    columns:
+      - name: id
+        role: primary_key
+        description: 用户主键 ID
+        alias: [用户ID, user_id, uid]
+        sync: false
+
+      - name: user_no
+        role: default
+        description: 用户编号，业务唯一标识
+        alias: [用户编号, 用户号, user_no]
+        sync: true
+
+      - name: nickname
+        role: default
+        description: 用户昵称
+        alias: [昵称, 用户昵称, nickname]
+        sync: true
+
+      - name: avatar_url
+        role: default
+        description: 头像地址
+        alias: [头像, 头像URL, avatar]
+        sync: true
+
+      - name: mobile
+        role: default
+        description: 手机号
+        alias: [手机号, 手机号码, phone]
+        sync: true
+
+      - name: email
+        role: default
+        description: 邮箱
+        alias: [邮箱, 电子邮件, email_address]
+        sync: true
+
+      - name: register_channel_id
+        role: foreign_key
+        description: 注册渠道 ID，关联 dim_channel.id
+        alias: [注册渠道ID, 注册来源, 注册渠道]
+        sync: false
+
+      - name: account_status
+        role: default
+        description: 账号状态，normal=正常 muted=禁言 disabled=停用 cancelled=已注销
+        alias: [账号状态, 用户状态, account_status]
+        sync: true
+
+      - name: last_login_at
+        role: date
+        description: 最后登录时间
+        alias: [最后登录时间, 最近登录时间, last_login]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间（注册时间）
+        alias: [注册时间, 创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间, 修改时间]
+        sync: true
+
+  - name: user_profile
+    role: user
+    description: 用户画像表，与用户账号一对一，存储性别、生日、地区、职业和常用收听场景等基础画像信息。
+    columns:
+      - name: id
+        role: primary_key
+        description: 画像主键 ID
+        alias: [画像ID, profile_id]
+        sync: false
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 关联用户]
+        sync: false
+
+      - name: gender
+        role: default
+        description: 性别，male=男 female=女 unknown=未知
+        alias: [性别, gender]
+        sync: true
+
+      - name: birthday
+        role: date
+        description: 生日
+        alias: [生日, 出生日期, birth_date]
+        sync: true
+
+      - name: province
+        role: default
+        description: 省
+        alias: [省, 省份, province]
+        sync: true
+
+      - name: city
+        role: default
+        description: 市
+        alias: [市, 城市, city]
+        sync: true
+
+      - name: occupation
+        role: default
+        description: 职业
+        alias: [职业, 行业, occupation]
+        sync: true
+
+      - name: listening_scene_payload
+        role: default
+        description: 常用收听场景，JSON 数组，元素包括 commute、sleep、study、family、driving
+        alias: [收听场景, 常用场景, 场景偏好]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: member_account
+    role: user
+    description: 会员账户表，维护用户 VIP 状态、会员等级、有效期、积分余额和成长值。
+    columns:
+      - name: id
+        role: primary_key
+        description: 会员账户主键 ID
+        alias: [会员账户ID, member_id]
+        sync: false
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 关联用户]
+        sync: false
+
+      - name: member_level
+        role: default
+        description: 会员等级，normal=普通用户 vip=VIP会员 svip=超级会员
+        alias: [会员等级, VIP等级, member_level]
+        sync: true
+
+      - name: member_status
+        role: default
+        description: 会员状态，inactive=未开通 active=生效中 expired=已过期 frozen=冻结
+        alias: [会员状态, VIP状态, member_status]
+        sync: true
+
+      - name: valid_from
+        role: date
+        description: 会员生效时间
+        alias: [会员生效时间, 有效期开始, vip_start]
+        sync: true
+
+      - name: valid_to
+        role: date
+        description: 会员失效时间
+        alias: [会员失效时间, 有效期结束, vip_end]
+        sync: true
+
+      - name: points_balance
+        role: default
+        description: 积分余额
+        alias: [积分余额, 积分, points]
+        sync: true
+
+      - name: growth_value
+        role: default
+        description: 成长值
+        alias: [成长值, 成长点数, growth]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: user_follow
+    role: user
+    description: 关注关系表，维护用户对主播、作者和版权机构的关注状态。
+    columns:
+      - name: id
+        role: primary_key
+        description: 关注记录主键 ID
+        alias: [关注ID, follow_id]
+        sync: false
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 关注者ID]
+        sync: false
+
+      - name: target_type
+        role: default
+        description: 关注对象类型，narrator=主播 author=作者 organization=版权机构
+        alias: [关注对象类型, 目标类型, follow_target_type]
+        sync: true
+
+      - name: target_id
+        role: foreign_key
+        description: 关注对象 ID
+        alias: [关注对象ID, 目标ID, target_id]
+        sync: false
+
+      - name: follow_status
+        role: default
+        description: 关注状态，following=关注中 cancelled=已取消
+        alias: [关注状态, follow_status]
+        sync: true
+
+      - name: followed_at
+        role: date
+        description: 关注时间
+        alias: [关注时间, 关注日期]
+        sync: true
+
+      - name: cancelled_at
+        role: date
+        description: 取消关注时间
+        alias: [取消关注时间, 取关时间]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: user_bookshelf
+    role: user
+    description: 用户书架表，维护用户对专辑的收藏、订阅、追更和完播状态及最近收听进度。
+    columns:
+      - name: id
+        role: primary_key
+        description: 书架记录主键 ID
+        alias: [书架ID, bookshelf_id]
+        sync: false
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 收藏用户]
+        sync: false
+
+      - name: album_id
+        role: foreign_key
+        description: 专辑 ID，关联 audio_album.id
+        alias: [专辑ID, 收藏专辑]
+        sync: false
+
+      - name: shelf_status
+        role: default
+        description: 书架状态，favorited=已收藏 subscribed=已订阅 finished=已完播 removed=已移除
+        alias: [书架状态, 收藏状态, shelf_status]
+        sync: true
+
+      - name: last_track_id
+        role: foreign_key
+        description: 最近收听章节 ID，关联 audio_track.id
+        alias: [最近收听章节ID, 上次播放章节]
+        sync: false
+
+      - name: last_position_seconds
+        role: default
+        description: 最近收听进度秒数
+        alias: [最近收听进度, 播放进度秒数, last_position]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间, 收藏时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: user_preference
+    role: user
+    description: 用户偏好表，维护用户偏好的分类、标签和播放设置，用于个性化推荐。
+    columns:
+      - name: id
+        role: primary_key
+        description: 偏好记录主键 ID
+        alias: [偏好ID, preference_id]
+        sync: false
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 偏好用户]
+        sync: false
+
+      - name: category_id
+        role: foreign_key
+        description: 偏好分类 ID，关联 dim_audio_category.id
+        alias: [偏好分类ID, 喜好分类]
+        sync: false
+
+      - name: tag_id
+        role: foreign_key
+        description: 偏好标签 ID，关联 dim_content_tag.id
+        alias: [偏好标签ID, 喜好标签]
+        sync: false
+
+      - name: preference_type
+        role: default
+        description: 偏好类型，category=分类偏好 tag=标签偏好 play_setting=播放设置
+        alias: [偏好类型, 偏好类别, preference_type]
+        sync: true
+
+      - name: preference_payload
+        role: default
+        description: 偏好内容，JSON 格式，播放设置可包含倍速、定时关闭、跳过片头片尾等
+        alias: [偏好内容, 偏好配置, 偏好JSON]
+        sync: true
+
+      - name: weight_score
+        role: default
+        description: 偏好权重分，越大表示偏好越强
+        alias: [偏好权重, 权重分, weight]
+        sync: true
+
+      - name: preference_target_key
+        role: default
+        description: 偏好对象归一化键，由数据库生成，用于规避可空列唯一键失效
+        alias: [偏好归一化键, target_key]
+        sync: false
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: user_message
+    role: user
+    description: 用户消息表，维护私信、系统通知、审核通知、交易通知和活动通知等站内消息。
+    columns:
+      - name: id
+        role: primary_key
+        description: 消息主键 ID
+        alias: [消息ID, message_id]
+        sync: false
+
+      - name: message_no
+        role: default
+        description: 消息编号，业务唯一标识
+        alias: [消息编号, 消息号, message_no]
+        sync: true
+
+      - name: sender_user_id
+        role: foreign_key
+        description: 发送用户 ID，关联 user_account.id，系统消息为空
+        alias: [发送者ID, 发件人ID, sender_id]
+        sync: false
+
+      - name: receiver_user_id
+        role: foreign_key
+        description: 接收用户 ID，关联 user_account.id
+        alias: [接收者ID, 收件人ID, receiver_id]
+        sync: false
+
+      - name: message_type
+        role: default
+        description: 消息类型，private=私信 system=系统通知 audit=审核通知 trade=交易通知 activity=活动通知
+        alias: [消息类型, message_type]
+        sync: true
+
+      - name: target_type
+        role: default
+        description: 关联对象类型，none=无 album=专辑 track=章节 comment=评论 content_order=内容订单 recharge_order=充值订单 upload_task=上传任务 support_ticket=反馈工单
+        alias: [关联对象类型, 目标类型, target_type]
+        sync: true
+
+      - name: target_id
+        role: foreign_key
+        description: 关联对象 ID
+        alias: [关联对象ID, 目标ID]
+        sync: false
+
+      - name: message_title
+        role: default
+        description: 消息标题
+        alias: [消息标题, 标题, title]
+        sync: true
+
+      - name: message_content
+        role: default
+        description: 消息内容
+        alias: [消息内容, 内容, content]
+        sync: true
+
+      - name: read_status
+        role: default
+        description: 阅读状态，unread=未读 read=已读 deleted=已删除
+        alias: [阅读状态, 已读状态, read_status]
+        sync: true
+
+      - name: sent_at
+        role: date
+        description: 发送时间
+        alias: [发送时间, 推送时间]
+        sync: true
+
+      - name: read_at
+        role: date
+        description: 阅读时间
+        alias: [阅读时间, 已读时间]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  # ============================================================
+  # 内容供给域 (content) - 16 tables
+  # ============================================================
+
+  - name: content_organization
+    role: content
+    description: 内容机构表，维护版权方、出版方、制作方、MCN 机构和平台自营等版权及制作机构信息。
+    columns:
+      - name: id
+        role: primary_key
+        description: 机构主键 ID
+        alias: [机构ID, organization_id]
+        sync: false
+
+      - name: organization_code
+        role: default
+        description: 机构编码，业务唯一标识
+        alias: [机构编码, organization_code]
+        sync: true
+
+      - name: organization_name
+        role: default
+        description: 机构名称
+        alias: [机构名称, 机构名, organization_name]
+        sync: true
+
+      - name: organization_type
+        role: default
+        description: 机构类型，copyright_owner=版权方 publisher=出版方 production=制作方 mcn=主播机构 platform=平台自营
+        alias: [机构类型, organization_type]
+        sync: true
+
+      - name: contact_name
+        role: default
+        description: 联系人姓名
+        alias: [联系人, 联系人姓名, contact_name]
+        sync: true
+
+      - name: contact_info
+        role: default
+        description: 联系人联系方式，可填写手机号、邮箱、座机或即时通讯账号
+        alias: [联系方式, 联系信息, contact]
+        sync: true
+
+      - name: intro
+        role: default
+        description: 机构简介
+        alias: [机构简介, 简介, intro]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: content_author
+    role: content
+    description: 作者表，维护原著作者、编剧、栏目作者和佚名等创作者资料。
+    columns:
+      - name: id
+        role: primary_key
+        description: 作者主键 ID
+        alias: [作者ID, author_id]
+        sync: false
+
+      - name: author_code
+        role: default
+        description: 作者编码，业务唯一标识
+        alias: [作者编码, author_code]
+        sync: true
+
+      - name: author_name
+        role: default
+        description: 作者名称
+        alias: [作者名称, 作者名, author_name]
+        sync: true
+
+      - name: author_type
+        role: default
+        description: 作者类型，original=原著作者 screenwriter=编剧 columnist=栏目作者 anonymous=佚名
+        alias: [作者类型, author_type]
+        sync: true
+
+      - name: intro
+        role: default
+        description: 作者简介
+        alias: [作者简介, 简介, intro]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: content_narrator
+    role: content
+    description: 主播表，维护主播展示资料、签约类型、所属机构和统计摘要（关注数、专辑数）。
+    columns:
+      - name: id
+        role: primary_key
+        description: 主播主键 ID
+        alias: [主播ID, narrator_id]
+        sync: false
+
+      - name: narrator_code
+        role: default
+        description: 主播编码，业务唯一标识
+        alias: [主播编码, narrator_code]
+        sync: true
+
+      - name: narrator_name
+        role: default
+        description: 主播名称
+        alias: [主播名称, 主播名, narrator_name]
+        sync: true
+
+      - name: avatar_url
+        role: default
+        description: 主播头像地址
+        alias: [主播头像, 头像URL, avatar]
+        sync: true
+
+      - name: organization_id
+        role: foreign_key
+        description: 所属机构 ID，关联 content_organization.id
+        alias: [所属机构ID, 机构ID, organization_id]
+        sync: false
+
+      - name: contract_type
+        role: default
+        description: 签约类型，exclusive=独家签约 signed=签约 open=开放入驻 official=官方账号
+        alias: [签约类型, 合约类型, contract_type]
+        sync: true
+
+      - name: intro
+        role: default
+        description: 主播简介
+        alias: [主播简介, 简介, intro]
+        sync: true
+
+      - name: follower_count
+        role: default
+        description: 关注人数，冗余统计字段
+        alias: [关注人数, 粉丝数, follower_count]
+        sync: true
+
+      - name: album_count
+        role: default
+        description: 专辑数量，冗余统计字段
+        alias: [专辑数量, 作品数, album_count]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: creator_profile
+    role: content
+    description: 创作者档案表，维护用户入驻听书号后的创作者身份、认证状态和创作主页信息。
+    columns:
+      - name: id
+        role: primary_key
+        description: 创作者档案主键 ID
+        alias: [创作者ID, creator_profile_id]
+        sync: false
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 关联用户]
+        sync: false
+
+      - name: creator_no
+        role: default
+        description: 创作者编号，业务唯一标识
+        alias: [创作者编号, creator_no]
+        sync: true
+
+      - name: creator_name
+        role: default
+        description: 创作者展示名称
+        alias: [创作者名称, 创作者名, creator_name]
+        sync: true
+
+      - name: creator_type
+        role: default
+        description: 创作者类型，individual=个人创作者 studio=工作室 organization=机构账号 official=官方账号
+        alias: [创作者类型, creator_type]
+        sync: true
+
+      - name: narrator_id
+        role: foreign_key
+        description: 关联主播 ID，关联 content_narrator.id
+        alias: [关联主播ID, narrator_id]
+        sync: false
+
+      - name: organization_id
+        role: foreign_key
+        description: 关联机构 ID，关联 content_organization.id
+        alias: [关联机构ID, organization_id]
+        sync: false
+
+      - name: certification_status
+        role: default
+        description: 认证状态，uncertified=未认证 pending=认证中 certified=已认证 rejected=认证失败 revoked=认证撤销
+        alias: [认证状态, 认证, certification_status]
+        sync: true
+
+      - name: creator_intro
+        role: default
+        description: 创作者简介
+        alias: [创作者简介, 简介, intro]
+        sync: true
+
+      - name: homepage_url
+        role: default
+        description: 创作者主页地址
+        alias: [主页地址, 主页URL, homepage]
+        sync: true
+
+      - name: settled_at
+        role: date
+        description: 入驻时间
+        alias: [入驻时间, 入驻日期, settled_date]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: creator_apply_record
+    role: content
+    description: 创作者入驻申请表，维护主播招募、认证主播、机构账号和听书号入驻的申请审核流程。
+    columns:
+      - name: id
+        role: primary_key
+        description: 申请记录主键 ID
+        alias: [申请ID, apply_id]
+        sync: false
+
+      - name: apply_no
+        role: default
+        description: 申请编号，业务唯一标识
+        alias: [申请编号, apply_no]
+        sync: true
+
+      - name: user_id
+        role: foreign_key
+        description: 申请用户 ID，关联 user_account.id
+        alias: [申请用户ID, 申请人ID]
+        sync: false
+
+      - name: creator_id
+        role: foreign_key
+        description: 创作者 ID，关联 creator_profile.id，首次入驻为空
+        alias: [创作者ID, creator_id]
+        sync: false
+
+      - name: organization_id
+        role: foreign_key
+        description: 申请关联机构 ID，关联 content_organization.id
+        alias: [关联机构ID, organization_id]
+        sync: false
+
+      - name: apply_type
+        role: default
+        description: 申请类型，creator_settle=创作者入驻 narrator_certification=主播认证 organization_certification=机构认证 contract_upgrade=签约升级
+        alias: [申请类型, apply_type]
+        sync: true
+
+      - name: apply_payload
+        role: default
+        description: 申请材料，JSON 格式，记录身份材料、样音、作品链接、机构证明等
+        alias: [申请材料, 申请资料, apply_payload]
+        sync: true
+
+      - name: apply_status
+        role: default
+        description: 申请状态，submitted=已提交 reviewing=审核中 approved=已通过 rejected=已拒绝 cancelled=已取消
+        alias: [申请状态, 审核状态, apply_status]
+        sync: true
+
+      - name: reject_reason
+        role: default
+        description: 拒绝原因
+        alias: [拒绝原因, 驳回原因, reject_reason]
+        sync: true
+
+      - name: submitted_at
+        role: date
+        description: 提交时间
+        alias: [提交时间, 申请时间]
+        sync: true
+
+      - name: reviewed_at
+        role: date
+        description: 审核时间
+        alias: [审核时间, 审批时间]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: audio_album
+    role: content
+    description: 音频专辑表，维护有声书、主播节目、播客、电台、知识课程等内容主档，包含状态、统计和上架信息。
+    columns:
+      - name: id
+        role: primary_key
+        description: 专辑主键 ID
+        alias: [专辑ID, album_id]
+        sync: false
+
+      - name: album_code
+        role: default
+        description: 专辑编码，业务唯一标识
+        alias: [专辑编码, album_code]
+        sync: true
+
+      - name: album_title
+        role: default
+        description: 专辑标题
+        alias: [专辑标题, 专辑名称, album_title]
+        sync: true
+
+      - name: album_type
+        role: default
+        description: 专辑类型，audiobook=有声书 program=主播节目 podcast=播客 radio=电台 course=知识课程
+        alias: [专辑类型, 内容类型, album_type]
+        sync: true
+
+      - name: category_id
+        role: foreign_key
+        description: 分类 ID，关联 dim_audio_category.id
+        alias: [分类ID, 所属分类, category_id]
+        sync: false
+
+      - name: language_id
+        role: foreign_key
+        description: 语言 ID，关联 dim_language.id
+        alias: [语言ID, 音频语言, language_id]
+        sync: false
+
+      - name: organization_id
+        role: foreign_key
+        description: 版权或制作机构 ID，关联 content_organization.id
+        alias: [机构ID, 版权机构, organization_id]
+        sync: false
+
+      - name: cover_url
+        role: default
+        description: 封面地址
+        alias: [封面地址, 封面URL, cover]
+        sync: true
+
+      - name: summary
+        role: default
+        description: 专辑简介
+        alias: [专辑简介, 简介, summary]
+        sync: true
+
+      - name: album_status
+        role: default
+        description: 专辑状态，draft=草稿 reviewing=审核中 published=已上架 paused=暂停更新 offline=已下架
+        alias: [专辑状态, 上架状态, album_status]
+        sync: true
+
+      - name: publish_status
+        role: default
+        description: 更新状态，serializing=连载中 completed=已完结 unknown=未知
+        alias: [更新状态, 连载状态, publish_status]
+        sync: true
+
+      - name: age_rating
+        role: default
+        description: 适听年龄，all=全年龄 children=儿童 teen=青少年 adult=成人
+        alias: [适听年龄, 年龄分级, age_rating]
+        sync: true
+
+      - name: track_count
+        role: default
+        description: 章节总数，冗余统计字段
+        alias: [章节总数, 集数, track_count]
+        sync: true
+
+      - name: total_duration_seconds
+        role: default
+        description: 总时长秒数，冗余统计字段
+        alias: [总时长, 总时长秒数, total_duration]
+        sync: true
+
+      - name: play_count
+        role: default
+        description: 播放次数，冗余统计字段
+        alias: [播放次数, 播放量, play_count]
+        sync: true
+
+      - name: favorite_count
+        role: default
+        description: 收藏次数，冗余统计字段
+        alias: [收藏次数, 收藏数, favorite_count]
+        sync: true
+
+      - name: rating_score
+        role: default
+        description: 评分，取值范围 0-10，由 content_rating 聚合生成
+        alias: [评分, 综合评分, rating]
+        sync: true
+
+      - name: published_at
+        role: date
+        description: 上架时间
+        alias: [上架时间, 发布时间, published_date]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: album_organization_rel
+    role: content
+    description: 专辑机构关系表，维护专辑与版权方、出品方、制作方、发行方等机构的多角色授权关系。
+    columns:
+      - name: id
+        role: primary_key
+        description: 关系主键 ID
+        alias: [关系ID, rel_id]
+        sync: false
+
+      - name: album_id
+        role: foreign_key
+        description: 专辑 ID，关联 audio_album.id
+        alias: [专辑ID, album_id]
+        sync: false
+
+      - name: organization_id
+        role: foreign_key
+        description: 机构 ID，关联 content_organization.id
+        alias: [机构ID, organization_id]
+        sync: false
+
+      - name: organization_role
+        role: default
+        description: 机构角色，copyright_owner=版权方 publisher=出版方 producer=出品方 production=制作方 distributor=发行方 source_platform=内容来源平台 mcn=主播机构
+        alias: [机构角色, 合作角色, organization_role]
+        sync: true
+
+      - name: authorization_status
+        role: default
+        description: 授权状态，valid=有效 pending=待确认 expired=已过期 terminated=已终止
+        alias: [授权状态, authorization_status]
+        sync: true
+
+      - name: effective_from
+        role: date
+        description: 授权生效时间
+        alias: [授权生效时间, 授权开始, effective_from]
+        sync: true
+
+      - name: effective_to
+        role: date
+        description: 授权失效时间
+        alias: [授权失效时间, 授权结束, effective_to]
+        sync: true
+
+      - name: sort_no
+        role: default
+        description: 排序号，用于机构展示顺序
+        alias: [排序号, 排序]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: album_author_rel
+    role: content
+    description: 专辑作者关系表，维护专辑与作者（原著作者、编剧、译者、编辑）的多对多关系。
+    columns:
+      - name: id
+        role: primary_key
+        description: 关系主键 ID
+        alias: [关系ID, rel_id]
+        sync: false
+
+      - name: album_id
+        role: foreign_key
+        description: 专辑 ID，关联 audio_album.id
+        alias: [专辑ID, album_id]
+        sync: false
+
+      - name: author_id
+        role: foreign_key
+        description: 作者 ID，关联 content_author.id
+        alias: [作者ID, author_id]
+        sync: false
+
+      - name: author_role
+        role: default
+        description: 作者角色，original_author=原著作者 screenwriter=编剧 translator=译者 editor=编辑
+        alias: [作者角色, 署名角色, author_role]
+        sync: true
+
+      - name: sort_no
+        role: default
+        description: 排序号，用于前端署名顺序
+        alias: [排序号, 署名排序]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+  - name: album_narrator_rel
+    role: content
+    description: 专辑主播关系表，维护专辑与主播（主讲、参演、主持、嘉宾）的多对多关系。
+    columns:
+      - name: id
+        role: primary_key
+        description: 关系主键 ID
+        alias: [关系ID, rel_id]
+        sync: false
+
+      - name: album_id
+        role: foreign_key
+        description: 专辑 ID，关联 audio_album.id
+        alias: [专辑ID, album_id]
+        sync: false
+
+      - name: narrator_id
+        role: foreign_key
+        description: 主播 ID，关联 content_narrator.id
+        alias: [主播ID, narrator_id]
+        sync: false
+
+      - name: narrator_role
+        role: default
+        description: 主播角色，main=主讲 cast=参演 host=主持 guest=嘉宾
+        alias: [主播角色, 演播角色, narrator_role]
+        sync: true
+
+      - name: sort_no
+        role: default
+        description: 排序号，用于演员表展示顺序
+        alias: [排序号, 演播排序]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+  - name: album_tag_rel
+    role: content
+    description: 专辑标签关系表，维护专辑与内容标签的多对多关系。
+    columns:
+      - name: id
+        role: primary_key
+        description: 关系主键 ID
+        alias: [关系ID, rel_id]
+        sync: false
+
+      - name: album_id
+        role: foreign_key
+        description: 专辑 ID，关联 audio_album.id
+        alias: [专辑ID, album_id]
+        sync: false
+
+      - name: tag_id
+        role: foreign_key
+        description: 标签 ID，关联 dim_content_tag.id
+        alias: [标签ID, tag_id]
+        sync: false
+
+      - name: sort_no
+        role: default
+        description: 排序号，用于标签展示顺序
+        alias: [排序号, 标签排序]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+  - name: audio_track
+    role: content
+    description: 音频章节表，维护专辑下的分集、章节和节目单集，包含正篇、预告、番外和直播回放。
+    columns:
+      - name: id
+        role: primary_key
+        description: 章节主键 ID
+        alias: [章节ID, track_id]
+        sync: false
+
+      - name: album_id
+        role: foreign_key
+        description: 专辑 ID，关联 audio_album.id
+        alias: [专辑ID, 所属专辑, album_id]
+        sync: false
+
+      - name: track_no
+        role: default
+        description: 章节序号，同一专辑下唯一
+        alias: [章节序号, 集号, track_no]
+        sync: true
+
+      - name: track_title
+        role: default
+        description: 章节标题
+        alias: [章节标题, 章节名称, track_title]
+        sync: true
+
+      - name: track_type
+        role: default
+        description: 章节类型，normal=正篇 trailer=预告 bonus=番外 live_record=直播回放
+        alias: [章节类型, track_type]
+        sync: true
+
+      - name: duration_seconds
+        role: default
+        description: 章节时长秒数
+        alias: [章节时长, 时长秒数, duration]
+        sync: true
+
+      - name: free_flag
+        role: default
+        description: 是否免费，1=免费 0=付费
+        alias: [是否免费, 免费标志, is_free]
+        sync: true
+
+      - name: trial_seconds
+        role: default
+        description: 可试看秒数
+        alias: [试看秒数, 试听时长, trial_seconds]
+        sync: true
+
+      - name: track_status
+        role: default
+        description: 章节状态，draft=草稿 reviewing=审核中 published=已上架 offline=已下架
+        alias: [章节状态, 发布状态, track_status]
+        sync: true
+
+      - name: play_count
+        role: default
+        description: 播放次数，冗余统计字段
+        alias: [播放次数, 播放量, play_count]
+        sync: true
+
+      - name: published_at
+        role: date
+        description: 发布时间
+        alias: [发布时间, 上架时间]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: track_audio_file
+    role: content
+    description: 章节音频文件表，维护章节的不同码率、格式和存储地址，支持多版本文件管理。
+    columns:
+      - name: id
+        role: primary_key
+        description: 音频文件主键 ID
+        alias: [文件ID, audio_file_id]
+        sync: false
+
+      - name: track_id
+        role: foreign_key
+        description: 章节 ID，关联 audio_track.id
+        alias: [章节ID, 所属章节, track_id]
+        sync: false
+
+      - name: file_code
+        role: default
+        description: 音频文件编码，业务唯一标识
+        alias: [文件编码, file_code]
+        sync: true
+
+      - name: file_url
+        role: default
+        description: 音频文件地址
+        alias: [文件地址, 音频URL, file_url]
+        sync: true
+
+      - name: file_format
+        role: default
+        description: 文件格式，mp3、m4a、aac
+        alias: [文件格式, 音频格式, file_format]
+        sync: true
+
+      - name: bitrate_kbps
+        role: default
+        description: 码率（kbps）
+        alias: [码率, 比特率, bitrate]
+        sync: true
+
+      - name: sample_rate_hz
+        role: default
+        description: 采样率（Hz）
+        alias: [采样率, sample_rate]
+        sync: true
+
+      - name: file_size_bytes
+        role: default
+        description: 文件大小（字节）
+        alias: [文件大小, 文件字节数, file_size]
+        sync: true
+
+      - name: duration_seconds
+        role: default
+        description: 文件时长秒数
+        alias: [文件时长, 时长秒数, duration]
+        sync: true
+
+      - name: version_no
+        role: default
+        description: 文件版本号，同一章节同一格式同一码率下从 1 开始递增
+        alias: [版本号, 文件版本, version]
+        sync: true
+
+      - name: is_current
+        role: default
+        description: 是否当前生效文件，1=当前文件 0=历史文件
+        alias: [是否当前文件, 当前版本标志, is_current]
+        sync: true
+
+      - name: file_status
+        role: default
+        description: 文件状态，available=可用 processing=转码中 failed=转码失败 deleted=已删除
+        alias: [文件状态, 音频状态, file_status]
+        sync: true
+
+      - name: current_quality_key
+        role: default
+        description: 当前文件质量归一化键，由数据库生成，用于限制同一章节同一格式同一码率只能有一个当前文件
+        alias: [质量归一化键, quality_key]
+        sync: false
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: content_upload_task
+    role: content
+    description: 内容上传任务表，维护创作者上传书籍、节目、章节和音频文件的处理过程和状态。
+    columns:
+      - name: id
+        role: primary_key
+        description: 上传任务主键 ID
+        alias: [上传任务ID, upload_task_id]
+        sync: false
+
+      - name: upload_no
+        role: default
+        description: 上传任务编号，业务唯一标识
+        alias: [上传编号, upload_no]
+        sync: true
+
+      - name: creator_id
+        role: foreign_key
+        description: 创作者 ID，关联 creator_profile.id
+        alias: [创作者ID, 上传者ID, creator_id]
+        sync: false
+
+      - name: album_id
+        role: foreign_key
+        description: 专辑 ID，关联 audio_album.id
+        alias: [专辑ID, 目标专辑]
+        sync: false
+
+      - name: track_id
+        role: foreign_key
+        description: 章节 ID，关联 audio_track.id
+        alias: [章节ID, 目标章节]
+        sync: false
+
+      - name: file_id
+        role: foreign_key
+        description: 音频文件 ID，关联 track_audio_file.id
+        alias: [文件ID, 目标文件]
+        sync: false
+
+      - name: upload_type
+        role: default
+        description: 上传类型，album=专辑资料 track=章节资料 audio_file=音频文件 cover=封面图片 batch_tracks=批量章节
+        alias: [上传类型, upload_type]
+        sync: true
+
+      - name: source_file_name
+        role: default
+        description: 源文件名称
+        alias: [源文件名, 原始文件名, source_file]
+        sync: true
+
+      - name: source_file_url
+        role: default
+        description: 源文件地址
+        alias: [源文件地址, 原始文件URL, source_url]
+        sync: true
+
+      - name: file_size_bytes
+        role: default
+        description: 源文件大小（字节）
+        alias: [源文件大小, 文件字节数, file_size]
+        sync: true
+
+      - name: process_status
+        role: default
+        description: 处理状态，submitted=已提交 uploading=上传中 uploaded=上传完成 processing=处理中 processed=处理完成 failed=处理失败 cancelled=已取消
+        alias: [处理状态, 上传状态, process_status]
+        sync: true
+
+      - name: failure_reason
+        role: default
+        description: 失败原因
+        alias: [失败原因, 错误原因, failure_reason]
+        sync: true
+
+      - name: submitted_at
+        role: date
+        description: 提交时间
+        alias: [提交时间, 上传时间]
+        sync: true
+
+      - name: processed_at
+        role: date
+        description: 处理完成时间
+        alias: [处理完成时间, 完成时间]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: content_audit_record
+    role: content
+    description: 内容审核记录表，维护专辑、章节、音频文件、上传任务、评论和创作者资料的审核过程和结果。
+    columns:
+      - name: id
+        role: primary_key
+        description: 审核记录主键 ID
+        alias: [审核记录ID, audit_id]
+        sync: false
+
+      - name: audit_no
+        role: default
+        description: 审核编号，业务唯一标识
+        alias: [审核编号, audit_no]
+        sync: true
+
+      - name: upload_task_id
+        role: foreign_key
+        description: 上传任务 ID，关联 content_upload_task.id
+        alias: [上传任务ID, upload_task_id]
+        sync: false
+
+      - name: target_type
+        role: default
+        description: 审核对象类型，album=专辑 track=章节 audio_file=音频文件 upload_task=上传任务 comment=评论 creator_profile=创作者档案
+        alias: [审核对象类型, 目标类型, target_type]
+        sync: true
+
+      - name: target_id
+        role: foreign_key
+        description: 审核对象 ID
+        alias: [审核对象ID, 目标ID]
+        sync: false
+
+      - name: audit_type
+        role: default
+        description: 审核类型，machine=机审 manual=人工审核 appeal=申诉复核
+        alias: [审核类型, audit_type]
+        sync: true
+
+      - name: audit_status
+        role: default
+        description: 审核状态，pending=待审核 approved=已通过 rejected=已拒绝 need_modify=需修改 blocked=封禁
+        alias: [审核状态, audit_status]
+        sync: true
+
+      - name: audit_reason
+        role: default
+        description: 审核原因
+        alias: [审核原因, 审核说明, audit_reason]
+        sync: true
+
+      - name: audit_payload
+        role: default
+        description: 审核明细，JSON 格式
+        alias: [审核明细, 审核详情, audit_detail]
+        sync: true
+
+      - name: auditor_name
+        role: default
+        description: 审核人名称
+        alias: [审核人, 审核员, auditor]
+        sync: true
+
+      - name: audited_at
+        role: date
+        description: 审核时间
+        alias: [审核时间, 审核日期]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: album_update_record
+    role: content
+    description: 专辑更新记录表，维护专辑发布新书、发布章节、恢复更新、完结和下架等更新事件。
+    columns:
+      - name: id
+        role: primary_key
+        description: 更新记录主键 ID
+        alias: [更新记录ID, update_id]
+        sync: false
+
+      - name: album_id
+        role: foreign_key
+        description: 专辑 ID，关联 audio_album.id
+        alias: [专辑ID, 更新专辑]
+        sync: false
+
+      - name: track_id
+        role: foreign_key
+        description: 章节 ID，关联 audio_track.id
+        alias: [章节ID, 更新章节]
+        sync: false
+
+      - name: creator_id
+        role: foreign_key
+        description: 创作者 ID，关联 creator_profile.id
+        alias: [创作者ID, 更新者]
+        sync: false
+
+      - name: update_type
+        role: default
+        description: 更新类型，album_published=专辑上架 track_published=章节发布 batch_tracks_published=批量章节发布 resume_update=恢复更新 pause_update=暂停更新 completed=专辑完结 offline=专辑下架
+        alias: [更新类型, update_type]
+        sync: true
+
+      - name: update_title
+        role: default
+        description: 更新标题
+        alias: [更新标题, update_title]
+        sync: true
+
+      - name: update_summary
+        role: default
+        description: 更新摘要
+        alias: [更新摘要, 更新说明, update_summary]
+        sync: true
+
+      - name: track_count_delta
+        role: default
+        description: 本次新增章节数
+        alias: [新增章节数, 章节增量, track_count_delta]
+        sync: true
+
+      - name: duration_delta_seconds
+        role: default
+        description: 本次新增时长秒数
+        alias: [新增时长秒数, 时长增量, duration_delta]
+        sync: true
+
+      - name: updated_at_event
+        role: date
+        description: 业务更新时间
+        alias: [业务更新时间, 事件时间, event_time]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+  - name: album_price_rule
+    role: content
+    description: 专辑价格规则表，维护专辑的免费、会员免费、整本付费、章节付费和限时免费等售卖规则。
+    columns:
+      - name: id
+        role: primary_key
+        description: 价格规则主键 ID
+        alias: [价格规则ID, price_rule_id]
+        sync: false
+
+      - name: album_id
+        role: foreign_key
+        description: 专辑 ID，关联 audio_album.id
+        alias: [专辑ID, 定价专辑]
+        sync: false
+
+      - name: price_type
+        role: default
+        description: 价格类型，free=全本免费 vip_free=会员免费 album_paid=整本付费 track_paid=章节付费 limited_free=限时免费
+        alias: [价格类型, 付费类型, price_type]
+        sync: true
+
+      - name: currency_code
+        role: foreign_key
+        description: 币种编码，关联 dim_currency.currency_code
+        alias: [币种编码, 货币代码, currency_code]
+        sync: false
+
+      - name: album_price_amount
+        role: default
+        description: 整本价格
+        alias: [整本价格, 专辑价格, album_price]
+        sync: true
+
+      - name: track_price_amount
+        role: default
+        description: 单章价格
+        alias: [单章价格, 章节价格, track_price]
+        sync: true
+
+      - name: free_track_count
+        role: default
+        description: 免费章节数
+        alias: [免费章节数, 试看集数, free_track_count]
+        sync: true
+
+      - name: effective_from
+        role: date
+        description: 生效时间
+        alias: [生效时间, 价格生效时间, effective_from]
+        sync: true
+
+      - name: effective_to
+        role: date
+        description: 失效时间
+        alias: [失效时间, 价格失效时间, effective_to]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  # ============================================================
+  # 播放互动域 (interaction) - 8 tables
+  # ============================================================
+
+  - name: play_session
+    role: interaction
+    description: 播放会话表，记录用户一次连续播放章节的行为，包括播放位置、时长和状态。
+    columns:
+      - name: id
+        role: primary_key
+        description: 播放会话主键 ID
+        alias: [会话ID, session_id]
+        sync: false
+
+      - name: session_no
+        role: default
+        description: 播放会话编号，业务唯一标识
+        alias: [会话编号, session_no]
+        sync: true
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 播放用户]
+        sync: false
+
+      - name: album_id
+        role: foreign_key
+        description: 专辑 ID，关联 audio_album.id
+        alias: [专辑ID, 播放专辑]
+        sync: false
+
+      - name: track_id
+        role: foreign_key
+        description: 章节 ID，关联 audio_track.id
+        alias: [章节ID, 播放章节]
+        sync: false
+
+      - name: channel_id
+        role: foreign_key
+        description: 渠道 ID，关联 dim_channel.id
+        alias: [渠道ID, 播放渠道]
+        sync: false
+
+      - name: start_position_seconds
+        role: default
+        description: 开始播放位置秒数
+        alias: [开始位置, 起始秒数, start_position]
+        sync: true
+
+      - name: end_position_seconds
+        role: default
+        description: 结束播放位置秒数
+        alias: [结束位置, 结束秒数, end_position]
+        sync: true
+
+      - name: played_seconds
+        role: default
+        description: 本次实际播放秒数
+        alias: [实际播放秒数, 播放时长, played_duration]
+        sync: true
+
+      - name: play_start_at
+        role: date
+        description: 播放开始时间
+        alias: [播放开始时间, 开始时间, play_start]
+        sync: true
+
+      - name: play_end_at
+        role: date
+        description: 播放结束时间
+        alias: [播放结束时间, 结束时间, play_end]
+        sync: true
+
+      - name: play_status
+        role: default
+        description: 播放状态，completed=正常结束 interrupted=中断 failed=失败
+        alias: [播放状态, 会话状态, play_status]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+  - name: listening_progress
+    role: interaction
+    description: 收听进度表，维护用户在每个章节上的最新进度位置和完播状态。
+    columns:
+      - name: id
+        role: primary_key
+        description: 进度记录主键 ID
+        alias: [进度ID, progress_id]
+        sync: false
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 收听用户]
+        sync: false
+
+      - name: album_id
+        role: foreign_key
+        description: 专辑 ID，关联 audio_album.id
+        alias: [专辑ID, 进度专辑]
+        sync: false
+
+      - name: track_id
+        role: foreign_key
+        description: 章节 ID，关联 audio_track.id
+        alias: [章节ID, 进度章节]
+        sync: false
+
+      - name: position_seconds
+        role: default
+        description: 当前收听位置秒数
+        alias: [收听位置, 进度秒数, position]
+        sync: true
+
+      - name: duration_seconds
+        role: default
+        description: 章节总时长秒数
+        alias: [章节总时长, 时长秒数, duration]
+        sync: true
+
+      - name: finished_flag
+        role: default
+        description: 是否完播，1=完播 0=未完播
+        alias: [是否完播, 完播标志, is_finished]
+        sync: true
+
+      - name: last_played_at
+        role: date
+        description: 最后播放时间
+        alias: [最后播放时间, 最近收听时间, last_played]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: content_comment
+    role: interaction
+    description: 内容评论表，维护用户对专辑或章节发布的评论，支持回复和审核。
+    columns:
+      - name: id
+        role: primary_key
+        description: 评论主键 ID
+        alias: [评论ID, comment_id]
+        sync: false
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 评论用户]
+        sync: false
+
+      - name: target_type
+        role: default
+        description: 评论对象类型，album=专辑 track=章节
+        alias: [评论对象类型, 目标类型, target_type]
+        sync: true
+
+      - name: target_id
+        role: foreign_key
+        description: 评论对象 ID
+        alias: [评论对象ID, 目标ID]
+        sync: false
+
+      - name: parent_comment_id
+        role: foreign_key
+        description: 父评论 ID，关联 content_comment.id，用于评论回复
+        alias: [父评论ID, 被回复评论, parent_id]
+        sync: false
+
+      - name: comment_text
+        role: default
+        description: 评论内容
+        alias: [评论内容, 评论正文, comment_text]
+        sync: true
+
+      - name: audit_status
+        role: default
+        description: 审核状态，pending=待审核 approved=已通过 rejected=已拒绝
+        alias: [审核状态, 评论审核状态, audit_status]
+        sync: true
+
+      - name: like_count
+        role: default
+        description: 点赞数，冗余统计字段
+        alias: [点赞数, 点赞量, like_count]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [评论时间, 创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: content_rating
+    role: interaction
+    description: 内容评分表，维护用户对专辑的评分和短评，每个用户每个专辑只能有一条评分记录。
+    columns:
+      - name: id
+        role: primary_key
+        description: 评分主键 ID
+        alias: [评分ID, rating_id]
+        sync: false
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 评分用户]
+        sync: false
+
+      - name: album_id
+        role: foreign_key
+        description: 专辑 ID，关联 audio_album.id
+        alias: [专辑ID, 评分专辑]
+        sync: false
+
+      - name: rating_score
+        role: default
+        description: 评分，取值范围 1-10
+        alias: [评分, 分数, rating]
+        sync: true
+
+      - name: rating_text
+        role: default
+        description: 评分短评
+        alias: [评分短评, 评价内容, rating_text]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [评分时间, 创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: user_reaction
+    role: interaction
+    description: 用户互动表，维护点赞、点踩、分享和转发等轻互动行为。
+    columns:
+      - name: id
+        role: primary_key
+        description: 互动记录主键 ID
+        alias: [互动ID, reaction_id]
+        sync: false
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 互动用户]
+        sync: false
+
+      - name: target_type
+        role: default
+        description: 互动对象类型，album=专辑 track=章节 comment=评论 narrator=主播
+        alias: [互动对象类型, 目标类型, target_type]
+        sync: true
+
+      - name: target_id
+        role: foreign_key
+        description: 互动对象 ID
+        alias: [互动对象ID, 目标ID]
+        sync: false
+
+      - name: reaction_type
+        role: default
+        description: 互动类型，like=点赞 dislike=点踩 share=分享 forward=转发
+        alias: [互动类型, reaction_type]
+        sync: true
+
+      - name: reaction_status
+        role: default
+        description: 互动状态，active=有效 cancelled=已取消
+        alias: [互动状态, reaction_status]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [互动时间, 创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: content_report
+    role: interaction
+    description: 内容举报表，维护用户对专辑、章节、评论和主播的举报记录及平台处理结果。
+    columns:
+      - name: id
+        role: primary_key
+        description: 举报记录主键 ID
+        alias: [举报ID, report_id]
+        sync: false
+
+      - name: report_no
+        role: default
+        description: 举报编号，业务唯一标识
+        alias: [举报编号, report_no]
+        sync: true
+
+      - name: user_id
+        role: foreign_key
+        description: 举报用户 ID，关联 user_account.id
+        alias: [举报用户ID, 举报人ID]
+        sync: false
+
+      - name: target_type
+        role: default
+        description: 举报对象类型，album=专辑 track=章节 comment=评论 narrator=主播
+        alias: [举报对象类型, 目标类型, target_type]
+        sync: true
+
+      - name: target_id
+        role: foreign_key
+        description: 举报对象 ID
+        alias: [举报对象ID, 目标ID]
+        sync: false
+
+      - name: report_reason
+        role: default
+        description: 举报原因，copyright=版权问题 illegal=违法违规 violent=暴恐内容 pornographic=低俗色情 spam=垃圾广告 other=其他
+        alias: [举报原因, report_reason]
+        sync: true
+
+      - name: report_text
+        role: default
+        description: 举报说明
+        alias: [举报说明, 举报描述, report_text]
+        sync: true
+
+      - name: handle_status
+        role: default
+        description: 处理状态，pending=待处理 accepted=已受理 rejected=已驳回 closed=已关闭
+        alias: [处理状态, 举报处理状态, handle_status]
+        sync: true
+
+      - name: handled_at
+        role: date
+        description: 处理时间
+        alias: [处理时间, 处理日期]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [举报时间, 创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: user_activity_feed
+    role: interaction
+    description: 用户动态表，维护主播主页、创作者主页和用户个人主页中的近期动态（发布新书、发布章节、关注等）。
+    columns:
+      - name: id
+        role: primary_key
+        description: 动态主键 ID
+        alias: [动态ID, feed_id]
+        sync: false
+
+      - name: feed_no
+        role: default
+        description: 动态编号，业务唯一标识
+        alias: [动态编号, feed_no]
+        sync: true
+
+      - name: actor_user_id
+        role: foreign_key
+        description: 动态主体用户 ID，关联 user_account.id
+        alias: [动态主体用户ID, 发布者ID, actor_id]
+        sync: false
+
+      - name: creator_id
+        role: foreign_key
+        description: 动态主体创作者 ID，关联 creator_profile.id
+        alias: [动态创作者ID, creator_id]
+        sync: false
+
+      - name: feed_type
+        role: default
+        description: 动态类型，publish_album=发布新书 publish_program=发布节目 publish_track=发布章节 update_album=更新专辑 delete_resource=资源删除 follow=关注 system_notice=系统动态
+        alias: [动态类型, feed_type]
+        sync: true
+
+      - name: target_type
+        role: default
+        description: 动态对象类型，none=无 album=专辑 track=章节 narrator=主播 organization=机构 topic=专题
+        alias: [动态对象类型, 目标类型, target_type]
+        sync: true
+
+      - name: target_id
+        role: foreign_key
+        description: 动态对象 ID
+        alias: [动态对象ID, 目标ID]
+        sync: false
+
+      - name: feed_title
+        role: default
+        description: 动态标题
+        alias: [动态标题, feed_title]
+        sync: true
+
+      - name: feed_content
+        role: default
+        description: 动态内容
+        alias: [动态内容, feed_content]
+        sync: true
+
+      - name: visibility
+        role: default
+        description: 可见范围，public=公开 followers=粉丝可见 private=仅自己可见 deleted=已删除
+        alias: [可见范围, 可见性, visibility]
+        sync: true
+
+      - name: published_at
+        role: date
+        description: 动态发布时间
+        alias: [发布时间, 动态时间]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: support_ticket
+    role: interaction
+    description: 反馈工单表，维护功能建议、使用反馈、版权投诉、支付问题和客服处理过程。
+    columns:
+      - name: id
+        role: primary_key
+        description: 工单主键 ID
+        alias: [工单ID, ticket_id]
+        sync: false
+
+      - name: ticket_no
+        role: default
+        description: 工单编号，业务唯一标识
+        alias: [工单编号, ticket_no]
+        sync: true
+
+      - name: user_id
+        role: foreign_key
+        description: 提交用户 ID，关联 user_account.id，未登录用户提交时为空
+        alias: [提交用户ID, 反馈人ID]
+        sync: false
+
+      - name: ticket_type
+        role: default
+        description: 工单类型，feature_feedback=功能建议 usage_feedback=使用反馈 copyright_complaint=版权投诉 payment_issue=支付问题 account_issue=账号问题 content_issue=内容问题 other=其他问题
+        alias: [工单类型, 反馈类型, ticket_type]
+        sync: true
+
+      - name: related_type
+        role: default
+        description: 关联对象类型，none=无 album=专辑 track=章节 content_order=内容订单 recharge_order=充值订单 payment=支付流水 refund=退款单 upload_task=上传任务 report=举报记录
+        alias: [关联对象类型, related_type]
+        sync: true
+
+      - name: related_id
+        role: foreign_key
+        description: 关联对象 ID
+        alias: [关联对象ID, related_id]
+        sync: false
+
+      - name: ticket_title
+        role: default
+        description: 工单标题
+        alias: [工单标题, 反馈标题, ticket_title]
+        sync: true
+
+      - name: ticket_content
+        role: default
+        description: 工单内容
+        alias: [工单内容, 反馈内容, ticket_content]
+        sync: true
+
+      - name: contact_mobile
+        role: default
+        description: 联系手机号
+        alias: [联系手机号, 联系电话, contact_mobile]
+        sync: true
+
+      - name: contact_email
+        role: default
+        description: 联系邮箱
+        alias: [联系邮箱, contact_email]
+        sync: true
+
+      - name: ticket_status
+        role: default
+        description: 工单状态，submitted=已提交 processing=处理中 waiting_user=等待用户补充 resolved=已解决 rejected=已驳回 closed=已关闭
+        alias: [工单状态, 处理状态, ticket_status]
+        sync: true
+
+      - name: handle_result
+        role: default
+        description: 处理结果
+        alias: [处理结果, 反馈结果, handle_result]
+        sync: true
+
+      - name: submitted_at
+        role: date
+        description: 提交时间
+        alias: [提交时间, 反馈时间]
+        sync: true
+
+      - name: handled_at
+        role: date
+        description: 处理时间
+        alias: [处理时间]
+        sync: true
+
+      - name: closed_at
+        role: date
+        description: 关闭时间
+        alias: [关闭时间, 结单时间]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  # ============================================================
+  # 交易权益域 (trade) - 10 tables
+  # ============================================================
+
+  - name: vip_plan
+    role: trade
+    description: VIP 套餐表，定义会员周期、等级、价格和权益配置（可听范围、免广告、高清音质等）。
+    columns:
+      - name: id
+        role: primary_key
+        description: 套餐主键 ID
+        alias: [套餐ID, plan_id]
+        sync: false
+
+      - name: plan_code
+        role: default
+        description: 套餐编码，业务唯一标识
+        alias: [套餐编码, plan_code]
+        sync: true
+
+      - name: plan_name
+        role: default
+        description: 套餐名称
+        alias: [套餐名称, 套餐名, plan_name]
+        sync: true
+
+      - name: member_level
+        role: default
+        description: 会员等级，vip=VIP会员 svip=超级会员
+        alias: [会员等级, VIP等级, member_level]
+        sync: true
+
+      - name: duration_days
+        role: default
+        description: 会员有效天数
+        alias: [有效天数, 会员天数, duration_days]
+        sync: true
+
+      - name: currency_code
+        role: foreign_key
+        description: 币种编码，关联 dim_currency.currency_code
+        alias: [币种编码, 货币代码, currency_code]
+        sync: false
+
+      - name: sale_price_amount
+        role: default
+        description: 销售价
+        alias: [销售价, 售价, sale_price]
+        sync: true
+
+      - name: original_price_amount
+        role: default
+        description: 划线价（原价）
+        alias: [划线价, 原价, original_price]
+        sync: true
+
+      - name: benefit_payload
+        role: default
+        description: 权益配置，JSON 格式，包含可听范围、免广告、高清音质、会员标识等
+        alias: [权益配置, 权益JSON, benefits]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: wallet_account
+    role: trade
+    description: 钱包账户表，维护用户按币种的余额账户，包括总余额、冻结金额和可用余额。
+    columns:
+      - name: id
+        role: primary_key
+        description: 钱包账户主键 ID
+        alias: [钱包ID, wallet_id]
+        sync: false
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 钱包用户]
+        sync: false
+
+      - name: currency_code
+        role: foreign_key
+        description: 币种编码，关联 dim_currency.currency_code
+        alias: [币种编码, 货币代码, currency_code]
+        sync: false
+
+      - name: wallet_status
+        role: default
+        description: 钱包状态，active=正常 frozen=冻结 closed=已关闭
+        alias: [钱包状态, 账户状态, wallet_status]
+        sync: true
+
+      - name: balance_amount
+        role: default
+        description: 账户总余额
+        alias: [总余额, 账户余额, balance]
+        sync: true
+
+      - name: frozen_amount
+        role: default
+        description: 冻结金额
+        alias: [冻结金额, 冻结余额, frozen]
+        sync: true
+
+      - name: available_amount
+        role: default
+        description: 可用余额
+        alias: [可用余额, 可提现金额, available]
+        sync: true
+
+      - name: opened_at
+        role: date
+        description: 开户时间
+        alias: [开户时间, 开户日期, opened_date]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: wallet_ledger
+    role: trade
+    description: 钱包流水表，维护充值入账、消费扣减、退款入账、冻结、解冻和人工调整等钱包变动记录。
+    columns:
+      - name: id
+        role: primary_key
+        description: 流水主键 ID
+        alias: [流水ID, ledger_id]
+        sync: false
+
+      - name: ledger_no
+        role: default
+        description: 钱包流水号，业务唯一标识
+        alias: [流水号, 流水编号, ledger_no]
+        sync: true
+
+      - name: wallet_id
+        role: foreign_key
+        description: 钱包账户 ID，关联 wallet_account.id
+        alias: [钱包账户ID, 关联钱包, wallet_id]
+        sync: false
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 流水用户]
+        sync: false
+
+      - name: ledger_type
+        role: default
+        description: 流水类型，recharge=充值入账 consume=消费扣减 refund=退款入账 freeze=冻结 unfreeze=解冻 adjust=人工调整
+        alias: [流水类型, 交易类型, ledger_type]
+        sync: true
+
+      - name: related_type
+        role: default
+        description: 关联对象类型，recharge_order=充值订单 content_order=内容订单 payment=支付流水 refund=退款单 manual=人工操作
+        alias: [关联对象类型, related_type]
+        sync: true
+
+      - name: related_id
+        role: foreign_key
+        description: 关联对象 ID
+        alias: [关联对象ID, related_id]
+        sync: false
+
+      - name: currency_code
+        role: foreign_key
+        description: 币种编码，关联 dim_currency.currency_code
+        alias: [币种编码, 货币代码, currency_code]
+        sync: false
+
+      - name: amount_delta
+        role: default
+        description: 余额变动金额，正数为增加，负数为扣减
+        alias: [余额变动, 金额变动, amount_delta]
+        sync: true
+
+      - name: frozen_delta
+        role: default
+        description: 冻结金额变动，正数为冻结，负数为解冻
+        alias: [冻结变动, frozen_delta]
+        sync: true
+
+      - name: balance_after
+        role: default
+        description: 变动后账户总余额
+        alias: [变动后余额, 期末余额, balance_after]
+        sync: true
+
+      - name: frozen_after
+        role: default
+        description: 变动后冻结金额
+        alias: [变动后冻结金额, 期末冻结, frozen_after]
+        sync: true
+
+      - name: available_after
+        role: default
+        description: 变动后可用余额
+        alias: [变动后可用余额, 期末可用, available_after]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间, 流水时间]
+        sync: true
+
+  - name: recharge_order
+    role: trade
+    description: 充值订单表，维护用户账户充值的订单、支付和到账状态。
+    columns:
+      - name: id
+        role: primary_key
+        description: 充值订单主键 ID
+        alias: [充值订单ID, recharge_id]
+        sync: false
+
+      - name: recharge_no
+        role: default
+        description: 充值订单号，业务唯一标识
+        alias: [充值订单号, 充值编号, recharge_no]
+        sync: true
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 充值用户]
+        sync: false
+
+      - name: wallet_id
+        role: foreign_key
+        description: 钱包账户 ID，关联 wallet_account.id
+        alias: [钱包账户ID, 目标钱包]
+        sync: false
+
+      - name: channel_id
+        role: foreign_key
+        description: 充值渠道 ID，关联 dim_channel.id
+        alias: [充值渠道ID, 渠道ID]
+        sync: false
+
+      - name: currency_code
+        role: foreign_key
+        description: 币种编码，关联 dim_currency.currency_code
+        alias: [币种编码, 货币代码, currency_code]
+        sync: false
+
+      - name: recharge_amount
+        role: default
+        description: 充值金额
+        alias: [充值金额, 充值数额, recharge_amount]
+        sync: true
+
+      - name: gift_amount
+        role: default
+        description: 赠送金额
+        alias: [赠送金额, 赠送数额, gift_amount]
+        sync: true
+
+      - name: payable_amount
+        role: default
+        description: 应付金额
+        alias: [应付金额, 实付金额, payable_amount]
+        sync: true
+
+      - name: recharge_status
+        role: default
+        description: 充值状态，created=已创建 paying=支付中 paid=已支付 credited=已入账 cancelled=已取消 failed=充值失败 refunded=已退款
+        alias: [充值状态, recharge_status]
+        sync: true
+
+      - name: paid_at
+        role: date
+        description: 支付完成时间
+        alias: [支付完成时间, 支付时间]
+        sync: true
+
+      - name: credited_at
+        role: date
+        description: 入账时间
+        alias: [入账时间, 到账时间]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间, 下单时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: content_order
+    role: trade
+    description: 内容订单表，维护用户购买 VIP、专辑或章节形成的订单主信息，含金额汇总和支付状态。
+    columns:
+      - name: id
+        role: primary_key
+        description: 订单主键 ID
+        alias: [订单ID, order_id]
+        sync: false
+
+      - name: order_no
+        role: default
+        description: 订单号，业务唯一标识
+        alias: [订单号, 订单编号, order_no]
+        sync: true
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 下单用户]
+        sync: false
+
+      - name: channel_id
+        role: foreign_key
+        description: 下单渠道 ID，关联 dim_channel.id
+        alias: [下单渠道ID, 渠道ID]
+        sync: false
+
+      - name: currency_code
+        role: foreign_key
+        description: 币种编码，关联 dim_currency.currency_code
+        alias: [币种编码, 订单币种, currency_code]
+        sync: false
+
+      - name: order_type
+        role: default
+        description: 订单类型，vip=会员订单 album=专辑订单 track=章节订单 bundle=组合订单
+        alias: [订单类型, order_type]
+        sync: true
+
+      - name: order_status
+        role: default
+        description: 订单状态，created=已创建 paid=已支付 cancelled=已取消 refunding=退款中 refunded=已退款 closed=已关闭
+        alias: [订单状态, order_status]
+        sync: true
+
+      - name: total_amount
+        role: default
+        description: 订单总金额（原价合计）
+        alias: [订单总金额, 原价合计, total_amount]
+        sync: true
+
+      - name: discount_amount
+        role: default
+        description: 优惠金额
+        alias: [优惠金额, 折扣金额, discount]
+        sync: true
+
+      - name: payable_amount
+        role: default
+        description: 应付金额（实付金额）
+        alias: [应付金额, 实付金额, payable_amount]
+        sync: true
+
+      - name: paid_at
+        role: date
+        description: 支付完成时间
+        alias: [支付完成时间, 付款时间]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间, 下单时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: content_order_item
+    role: trade
+    description: 内容订单明细表，维护订单下购买的 VIP 套餐、专辑或章节的明细信息。
+    columns:
+      - name: id
+        role: primary_key
+        description: 订单明细主键 ID
+        alias: [订单明细ID, order_item_id]
+        sync: false
+
+      - name: order_id
+        role: foreign_key
+        description: 订单 ID，关联 content_order.id
+        alias: [订单ID, 所属订单, order_id]
+        sync: false
+
+      - name: item_type
+        role: default
+        description: 明细类型，vip_plan=VIP套餐 album=专辑 track=章节
+        alias: [明细类型, 购买类型, item_type]
+        sync: true
+
+      - name: vip_plan_id
+        role: foreign_key
+        description: VIP 套餐 ID，关联 vip_plan.id
+        alias: [套餐ID, vip_plan_id]
+        sync: false
+
+      - name: album_id
+        role: foreign_key
+        description: 专辑 ID，关联 audio_album.id
+        alias: [专辑ID, 购买专辑]
+        sync: false
+
+      - name: track_id
+        role: foreign_key
+        description: 章节 ID，关联 audio_track.id
+        alias: [章节ID, 购买章节]
+        sync: false
+
+      - name: item_name
+        role: default
+        description: 明细名称
+        alias: [明细名称, 商品名称, item_name]
+        sync: true
+
+      - name: quantity
+        role: default
+        description: 数量
+        alias: [数量, 购买数量, quantity]
+        sync: true
+
+      - name: unit_price_amount
+        role: default
+        description: 单价
+        alias: [单价, unit_price]
+        sync: true
+
+      - name: discount_amount
+        role: default
+        description: 明细优惠金额
+        alias: [明细优惠, 折扣金额, discount]
+        sync: true
+
+      - name: payable_amount
+        role: default
+        description: 明细应付金额
+        alias: [明细应付, 实付金额, payable_amount]
+        sync: true
+
+      - name: item_target_key
+        role: default
+        description: 订单明细对象归一化键，由数据库生成，用于规避可空列唯一键失效
+        alias: [归一化键, target_key]
+        sync: false
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+  - name: payment_record
+    role: trade
+    description: 支付流水表，维护内容订单和充值订单的支付渠道、支付金额和支付状态。
+    columns:
+      - name: id
+        role: primary_key
+        description: 支付流水主键 ID
+        alias: [支付流水ID, payment_id]
+        sync: false
+
+      - name: payment_no
+        role: default
+        description: 支付流水号，业务唯一标识
+        alias: [支付流水号, 支付编号, payment_no]
+        sync: true
+
+      - name: pay_subject_type
+        role: default
+        description: 支付对象类型，content_order=内容订单 recharge_order=充值订单
+        alias: [支付对象类型, 支付主体类型, pay_subject_type]
+        sync: true
+
+      - name: pay_subject_id
+        role: foreign_key
+        description: 支付对象 ID
+        alias: [支付对象ID, 支付主体ID, pay_subject_id]
+        sync: false
+
+      - name: payment_channel
+        role: default
+        description: 支付渠道，wechat_pay=微信支付 alipay=支付宝 apple_pay=苹果支付 balance=余额支付 coupon=优惠券抵扣
+        alias: [支付渠道, 支付方式, payment_channel]
+        sync: true
+
+      - name: currency_code
+        role: foreign_key
+        description: 币种编码，关联 dim_currency.currency_code
+        alias: [币种编码, 支付币种, currency_code]
+        sync: false
+
+      - name: payment_amount
+        role: default
+        description: 支付金额
+        alias: [支付金额, 付款金额, payment_amount]
+        sync: true
+
+      - name: payment_status
+        role: default
+        description: 支付状态，created=已创建 processing=处理中 success=支付成功 failed=支付失败 closed=已关闭
+        alias: [支付状态, payment_status]
+        sync: true
+
+      - name: paid_at
+        role: date
+        description: 支付成功时间
+        alias: [支付成功时间, 付款时间]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: refund_record
+    role: trade
+    description: 退款单表，维护内容订单和充值订单的退款申请、审核和打款结果。
+    columns:
+      - name: id
+        role: primary_key
+        description: 退款单主键 ID
+        alias: [退款单ID, refund_id]
+        sync: false
+
+      - name: refund_no
+        role: default
+        description: 退款单号，业务唯一标识
+        alias: [退款单号, 退款编号, refund_no]
+        sync: true
+
+      - name: refund_subject_type
+        role: default
+        description: 退款对象类型，content_order=内容订单 recharge_order=充值订单
+        alias: [退款对象类型, refund_subject_type]
+        sync: true
+
+      - name: refund_subject_id
+        role: foreign_key
+        description: 退款对象 ID
+        alias: [退款对象ID, refund_subject_id]
+        sync: false
+
+      - name: payment_id
+        role: foreign_key
+        description: 支付流水 ID，关联 payment_record.id
+        alias: [支付流水ID, 原支付ID, payment_id]
+        sync: false
+
+      - name: refund_reason
+        role: default
+        description: 退款原因
+        alias: [退款原因, refund_reason]
+        sync: true
+
+      - name: refund_amount
+        role: default
+        description: 退款金额
+        alias: [退款金额, refund_amount]
+        sync: true
+
+      - name: refund_status
+        role: default
+        description: 退款状态，requested=已申请 approved=已通过 rejected=已拒绝 success=退款成功 failed=退款失败
+        alias: [退款状态, refund_status]
+        sync: true
+
+      - name: requested_at
+        role: date
+        description: 申请时间
+        alias: [申请时间, 退款申请时间]
+        sync: true
+
+      - name: handled_at
+        role: date
+        description: 审核时间
+        alias: [审核时间, 处理时间]
+        sync: true
+
+      - name: refunded_at
+        role: date
+        description: 退款到账时间
+        alias: [退款到账时间, 到账时间]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: refund_record_item
+    role: trade
+    description: 退款明细表，维护内容订单按订单明细维度发生的退款对象、数量和金额。
+    columns:
+      - name: id
+        role: primary_key
+        description: 退款明细主键 ID
+        alias: [退款明细ID, refund_item_id]
+        sync: false
+
+      - name: refund_id
+        role: foreign_key
+        description: 退款单 ID，关联 refund_record.id
+        alias: [退款单ID, 所属退款单]
+        sync: false
+
+      - name: order_item_id
+        role: foreign_key
+        description: 订单明细 ID，关联 content_order_item.id
+        alias: [订单明细ID, 原订单明细]
+        sync: false
+
+      - name: item_type
+        role: default
+        description: 退款明细类型，vip_plan=VIP套餐 album=专辑 track=章节
+        alias: [退款明细类型, item_type]
+        sync: true
+
+      - name: refund_quantity
+        role: default
+        description: 退款数量
+        alias: [退款数量, refund_quantity]
+        sync: true
+
+      - name: refund_amount
+        role: default
+        description: 退款金额
+        alias: [退款金额, refund_amount]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+  - name: entitlement_record
+    role: trade
+    description: 权益记录表，维护用户因会员、购买、赠送和活动获得的专辑或章节权益及其有效期。
+    columns:
+      - name: id
+        role: primary_key
+        description: 权益记录主键 ID
+        alias: [权益ID, entitlement_id]
+        sync: false
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id
+        alias: [用户ID, 权益用户]
+        sync: false
+
+      - name: source_type
+        role: default
+        description: 权益来源，vip=会员权益 purchase=购买 gift=赠送 promotion=活动
+        alias: [权益来源, 来源类型, source_type]
+        sync: true
+
+      - name: order_id
+        role: foreign_key
+        description: 订单 ID，关联 content_order.id，非购买来源可为空
+        alias: [订单ID, 来源订单, order_id]
+        sync: false
+
+      - name: target_type
+        role: default
+        description: 权益对象类型，vip=会员 album=专辑 track=章节
+        alias: [权益对象类型, target_type]
+        sync: true
+
+      - name: target_id
+        role: foreign_key
+        description: 权益对象 ID
+        alias: [权益对象ID, target_id]
+        sync: false
+
+      - name: valid_from
+        role: date
+        description: 权益生效时间
+        alias: [权益生效时间, 有效期开始, valid_from]
+        sync: true
+
+      - name: valid_to
+        role: date
+        description: 权益失效时间
+        alias: [权益失效时间, 有效期结束, valid_to]
+        sync: true
+
+      - name: entitlement_status
+        role: default
+        description: 权益状态，active=有效 expired=已过期 revoked=已撤销
+        alias: [权益状态, entitlement_status]
+        sync: true
+
+      - name: source_key
+        role: default
+        description: 权益来源归一化键，由数据库生成，用于规避可空列唯一键失效
+        alias: [来源归一化键, source_key]
+        sync: false
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  # ============================================================
+  # 运营推荐域 (operation) - 8 tables
+  # ============================================================
+
+  - name: ranking_list
+    role: operation
+    description: 榜单表，定义平台榜单类型（热播榜、新书榜、完结榜、畅销榜、主播榜）、统计周期和展示范围。
+    columns:
+      - name: id
+        role: primary_key
+        description: 榜单主键 ID
+        alias: [榜单ID, ranking_id]
+        sync: false
+
+      - name: ranking_code
+        role: default
+        description: 榜单编码，业务唯一标识
+        alias: [榜单编码, ranking_code]
+        sync: true
+
+      - name: ranking_name
+        role: default
+        description: 榜单名称
+        alias: [榜单名称, 榜单名, ranking_name]
+        sync: true
+
+      - name: ranking_type
+        role: default
+        description: 榜单类型，hot_album=热播专辑榜 new_album=新书榜 completed_album=完结榜 paid_album=畅销榜 narrator=主播榜
+        alias: [榜单类型, ranking_type]
+        sync: true
+
+      - name: category_id
+        role: foreign_key
+        description: 分类 ID，关联 dim_audio_category.id，为空表示全站榜单
+        alias: [分类ID, 榜单分类, category_id]
+        sync: false
+
+      - name: period_type
+        role: default
+        description: 周期类型，daily=日榜 weekly=周榜 monthly=月榜 total=总榜
+        alias: [周期类型, 统计周期, period_type]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: ranking_item
+    role: operation
+    description: 榜单明细表，维护榜单在某个统计周期内的专辑或主播排名及得分。
+    columns:
+      - name: id
+        role: primary_key
+        description: 榜单明细主键 ID
+        alias: [榜单明细ID, ranking_item_id]
+        sync: false
+
+      - name: ranking_id
+        role: foreign_key
+        description: 榜单 ID，关联 ranking_list.id
+        alias: [榜单ID, 所属榜单]
+        sync: false
+
+      - name: stat_date
+        role: date
+        description: 统计日期
+        alias: [统计日期, 榜单日期, stat_date]
+        sync: true
+
+      - name: target_type
+        role: default
+        description: 排名对象类型，album=专辑 narrator=主播
+        alias: [排名对象类型, target_type]
+        sync: true
+
+      - name: target_id
+        role: foreign_key
+        description: 排名对象 ID
+        alias: [排名对象ID, target_id]
+        sync: false
+
+      - name: rank_no
+        role: default
+        description: 排名，从 1 开始递增
+        alias: [排名, 名次, rank]
+        sync: true
+
+      - name: score_value
+        role: default
+        description: 榜单得分
+        alias: [榜单得分, 综合得分, score]
+        sync: true
+
+      - name: play_count
+        role: default
+        description: 统计周期播放次数
+        alias: [周期播放次数, 播放数, play_count]
+        sync: true
+
+      - name: favorite_count
+        role: default
+        description: 统计周期收藏次数
+        alias: [周期收藏次数, 收藏数, favorite_count]
+        sync: true
+
+      - name: order_count
+        role: default
+        description: 统计周期订单数（有效成交）
+        alias: [周期订单数, 成交数, order_count]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+  - name: recommend_slot
+    role: operation
+    description: 推荐位表，定义首页、分类页、详情页和播放页的运营推荐位（焦点图、列表、榜单入口等）。
+    columns:
+      - name: id
+        role: primary_key
+        description: 推荐位主键 ID
+        alias: [推荐位ID, slot_id]
+        sync: false
+
+      - name: slot_code
+        role: default
+        description: 推荐位编码，业务唯一标识
+        alias: [推荐位编码, slot_code]
+        sync: true
+
+      - name: slot_name
+        role: default
+        description: 推荐位名称
+        alias: [推荐位名称, slot_name]
+        sync: true
+
+      - name: page_code
+        role: default
+        description: 页面编码，home=首页 category=分类页 album_detail=专辑详情页 player=播放页 search=搜索页
+        alias: [页面编码, 所属页面, page_code]
+        sync: true
+
+      - name: slot_type
+        role: default
+        description: 推荐位类型，banner=焦点图 album_list=专辑列表 narrator_list=主播列表 topic_list=专题列表 rank_entry=榜单入口
+        alias: [推荐位类型, slot_type]
+        sync: true
+
+      - name: max_item_count
+        role: default
+        description: 最大展示数量
+        alias: [最大展示数, 展示上限, max_count]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: recommend_item
+    role: operation
+    description: 推荐明细表，维护推荐位中展示的专辑、主播、专题、榜单或外部链接及其有效期。
+    columns:
+      - name: id
+        role: primary_key
+        description: 推荐明细主键 ID
+        alias: [推荐明细ID, recommend_item_id]
+        sync: false
+
+      - name: slot_id
+        role: foreign_key
+        description: 推荐位 ID，关联 recommend_slot.id
+        alias: [推荐位ID, 所属推荐位, slot_id]
+        sync: false
+
+      - name: target_type
+        role: default
+        description: 推荐对象类型，album=专辑 narrator=主播 topic=专题 ranking=榜单 url=外部链接
+        alias: [推荐对象类型, target_type]
+        sync: true
+
+      - name: target_id
+        role: foreign_key
+        description: 推荐对象 ID
+        alias: [推荐对象ID, target_id]
+        sync: false
+
+      - name: title
+        role: default
+        description: 展示标题
+        alias: [展示标题, 标题, title]
+        sync: true
+
+      - name: image_url
+        role: default
+        description: 展示图片地址
+        alias: [展示图片, 图片URL, image_url]
+        sync: true
+
+      - name: jump_url
+        role: default
+        description: 跳转地址
+        alias: [跳转地址, 跳转URL, jump_url]
+        sync: true
+
+      - name: sort_no
+        role: default
+        description: 排序号
+        alias: [排序号, 展示排序, sort_no]
+        sync: true
+
+      - name: effective_from
+        role: date
+        description: 生效时间
+        alias: [生效时间, 投放开始, effective_from]
+        sync: true
+
+      - name: effective_to
+        role: date
+        description: 失效时间
+        alias: [失效时间, 投放结束, effective_to]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: content_topic
+    role: operation
+    description: 内容专题表，维护编辑推荐、营销活动、分类专题和节日专题等运营专题。
+    columns:
+      - name: id
+        role: primary_key
+        description: 专题主键 ID
+        alias: [专题ID, topic_id]
+        sync: false
+
+      - name: topic_code
+        role: default
+        description: 专题编码，业务唯一标识
+        alias: [专题编码, topic_code]
+        sync: true
+
+      - name: topic_title
+        role: default
+        description: 专题标题
+        alias: [专题标题, 专题名称, topic_title]
+        sync: true
+
+      - name: topic_type
+        role: default
+        description: 专题类型，editorial=编辑推荐 promotion=营销活动 category=分类专题 festival=节日专题
+        alias: [专题类型, topic_type]
+        sync: true
+
+      - name: cover_url
+        role: default
+        description: 封面地址
+        alias: [封面地址, 封面URL, cover]
+        sync: true
+
+      - name: summary
+        role: default
+        description: 专题简介
+        alias: [专题简介, 简介, summary]
+        sync: true
+
+      - name: topic_status
+        role: default
+        description: 专题状态，draft=草稿 published=已发布 offline=已下线
+        alias: [专题状态, 发布状态, topic_status]
+        sync: true
+
+      - name: published_at
+        role: date
+        description: 发布时间
+        alias: [发布时间, 上线时间]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: content_topic_item
+    role: operation
+    description: 专题明细表，维护专题下聚合展示的专辑、主播和榜单入口。
+    columns:
+      - name: id
+        role: primary_key
+        description: 专题明细主键 ID
+        alias: [专题明细ID, topic_item_id]
+        sync: false
+
+      - name: topic_id
+        role: foreign_key
+        description: 专题 ID，关联 content_topic.id
+        alias: [专题ID, 所属专题]
+        sync: false
+
+      - name: target_type
+        role: default
+        description: 专题对象类型，album=专辑 narrator=主播 ranking=榜单
+        alias: [专题对象类型, target_type]
+        sync: true
+
+      - name: target_id
+        role: foreign_key
+        description: 专题对象 ID
+        alias: [专题对象ID, target_id]
+        sync: false
+
+      - name: title
+        role: default
+        description: 展示标题
+        alias: [展示标题, 标题, title]
+        sync: true
+
+      - name: summary
+        role: default
+        description: 展示摘要
+        alias: [展示摘要, 摘要, summary]
+        sync: true
+
+      - name: image_url
+        role: default
+        description: 展示图片地址
+        alias: [展示图片, 图片URL, image_url]
+        sync: true
+
+      - name: sort_no
+        role: default
+        description: 排序号
+        alias: [排序号, 展示排序]
+        sync: true
+
+      - name: yn
+        role: default
+        description: 是否启用，1=启用 0=停用
+        alias: [是否启用, 启用标志]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+
+  - name: search_query_log
+    role: operation
+    description: 搜索明细日志表，维护每一次搜索请求的搜索词、搜索类型、结果数量和点击对象。
+    columns:
+      - name: id
+        role: primary_key
+        description: 搜索日志主键 ID
+        alias: [搜索日志ID, query_log_id]
+        sync: false
+
+      - name: query_no
+        role: default
+        description: 搜索请求编号，业务唯一标识
+        alias: [搜索请求编号, query_no]
+        sync: true
+
+      - name: user_id
+        role: foreign_key
+        description: 用户 ID，关联 user_account.id，未登录搜索为空
+        alias: [用户ID, 搜索用户]
+        sync: false
+
+      - name: channel_id
+        role: foreign_key
+        description: 渠道 ID，关联 dim_channel.id
+        alias: [渠道ID, 搜索渠道]
+        sync: false
+
+      - name: keyword
+        role: default
+        description: 搜索词
+        alias: [搜索词, 关键词, keyword]
+        sync: true
+
+      - name: search_type
+        role: default
+        description: 搜索类型，all=综合搜索 album=专辑搜索 book=书籍搜索 program=节目搜索 track=章节搜索 narrator=主播搜索 organization=机构搜索 topic=专题搜索
+        alias: [搜索类型, search_type]
+        sync: true
+
+      - name: result_count
+        role: default
+        description: 搜索结果数量
+        alias: [搜索结果数, 命中数, result_count]
+        sync: true
+
+      - name: clicked_flag
+        role: default
+        description: 是否点击结果，1=点击 0=未点击
+        alias: [是否点击, 点击标志, clicked]
+        sync: true
+
+      - name: clicked_target_type
+        role: default
+        description: 点击对象类型，none=未点击 album=专辑 track=章节 narrator=主播 organization=机构 topic=专题
+        alias: [点击对象类型, clicked_target_type]
+        sync: true
+
+      - name: clicked_target_id
+        role: foreign_key
+        description: 点击对象 ID
+        alias: [点击对象ID, clicked_target_id]
+        sync: false
+
+      - name: created_at
+        role: date
+        description: 搜索发生时间
+        alias: [搜索时间, 创建时间]
+        sync: true
+
+  - name: search_keyword_stat
+    role: operation
+    description: 搜索词统计表，按日期、渠道和搜索词沉淀搜索次数和搜索结果点击数据。
+    columns:
+      - name: id
+        role: primary_key
+        description: 搜索统计主键 ID
+        alias: [搜索统计ID, keyword_stat_id]
+        sync: false
+
+      - name: stat_date
+        role: date
+        description: 统计日期
+        alias: [统计日期, 搜索统计日期, stat_date]
+        sync: true
+
+      - name: channel_id
+        role: foreign_key
+        description: 渠道 ID，关联 dim_channel.id
+        alias: [渠道ID, 统计渠道]
+        sync: false
+
+      - name: keyword
+        role: default
+        description: 搜索词
+        alias: [搜索词, 关键词, keyword]
+        sync: true
+
+      - name: search_count
+        role: default
+        description: 搜索次数
+        alias: [搜索次数, 搜索量, search_count]
+        sync: true
+
+      - name: result_click_count
+        role: default
+        description: 搜索结果点击次数
+        alias: [结果点击次数, 点击量, result_click_count]
+        sync: true
+
+      - name: album_click_count
+        role: default
+        description: 专辑点击次数
+        alias: [专辑点击次数, 专辑点击数, album_click_count]
+        sync: true
+
+      - name: narrator_click_count
+        role: default
+        description: 主播点击次数
+        alias: [主播点击次数, 主播点击数, narrator_click_count]
+        sync: true
+
+      - name: created_at
+        role: date
+        description: 创建时间
+        alias: [创建时间]
+        sync: true
+
+      - name: updated_at
+        role: date
+        description: 更新时间
+        alias: [更新时间]
+        sync: true
+        
+metrics:
+  - name: total_album_count
+    description: 平台所有专辑的数量，可按专辑状态（已上架、草稿、下架等）分别统计。
+    relevant_columns:
+      - audio_album.id
+      - audio_album.album_status
+      - audio_album.album_type
+      - audio_album.published_at
+    alias: [专辑总数, 专辑数量, 有声内容数]
+
+  - name: total_track_count
+    description: 平台所有章节的数量，可按章节状态（已上架、草稿、下架等）分别统计。
+    relevant_columns:
+      - audio_track.id
+      - audio_track.track_status
+      - audio_track.track_type
+      - audio_track.published_at
+    alias: [章节总数, 章节数量, 单集数量]
+
+  - name: total_narrator_count
+    description: 平台注册主播的数量，可按签约类型和启用状态分别统计。
+    relevant_columns:
+      - content_narrator.id
+      - content_narrator.contract_type
+      - content_narrator.yn
+    alias: [主播总数, 主播数量, 演播人数]
+
+  - name: total_author_count
+    description: 平台签约作者的数量，可按作者类型和启用状态分别统计。
+    relevant_columns:
+      - content_author.id
+      - content_author.author_type
+      - content_author.yn
+    alias: [作者总数, 作者数量, 创作人数]
+
+  - name: category_distribution
+    description: 各内容分类下的专辑数量分布，按分类层级和分类类型分组统计已上架专辑数。
+    relevant_columns:
+      - audio_album.id
+      - audio_album.category_id
+      - audio_album.album_status
+      - dim_audio_category.id
+      - dim_audio_category.category_name
+      - dim_audio_category.category_level
+      - dim_audio_category.category_type
+    alias: [内容分类分布, 分类内容数量, 类目分布]
+
+  - name: content_update_count
+    description: 指定时间段内新增或更新的内容数量，按更新类型（专辑上架、章节发布、批量章节发布等）和时间范围统计。
+    relevant_columns:
+      - album_update_record.id
+      - album_update_record.update_type
+      - album_update_record.updated_at_event
+      - album_update_record.track_count_delta
+      - album_update_record.duration_delta_seconds
+    alias: [内容更新数量, 更新内容数, 新增内容数]
+
+  - name: paid_content_count
+    description: 平台需要付费才能收听的内容数量，分为整本付费专辑数和按章付费章节数，可按价格类型分别统计。
+    relevant_columns:
+      - album_price_rule.id
+      - album_price_rule.price_type
+      - album_price_rule.album_id
+      - album_price_rule.yn
+      - album_price_rule.effective_from
+      - album_price_rule.effective_to
+      - audio_album.id
+      - audio_album.album_status
+    alias: [付费内容数量, 付费内容数, 付费专辑数, 需购买内容数]

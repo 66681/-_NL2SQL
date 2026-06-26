@@ -1,0 +1,69 @@
+metrics:
+  - name: total_album_count
+    description: 平台所有专辑的数量，可按专辑状态（已上架、草稿、下架等）分别统计。
+    relevant_columns:
+      - audio_album.id
+      - audio_album.album_status
+      - audio_album.album_type
+      - audio_album.published_at
+    alias: [专辑总数, 专辑数量, 有声内容数]
+
+  - name: total_track_count
+    description: 平台所有章节的数量，可按章节状态（已上架、草稿、下架等）分别统计。
+    relevant_columns:
+      - audio_track.id
+      - audio_track.track_status
+      - audio_track.track_type
+      - audio_track.published_at
+    alias: [章节总数, 章节数量, 单集数量]
+
+  - name: total_narrator_count
+    description: 平台注册主播的数量，可按签约类型和启用状态分别统计。
+    relevant_columns:
+      - content_narrator.id
+      - content_narrator.contract_type
+      - content_narrator.yn
+    alias: [主播总数, 主播数量, 演播人数]
+
+  - name: total_author_count
+    description: 平台签约作者的数量，可按作者类型和启用状态分别统计。
+    relevant_columns:
+      - content_author.id
+      - content_author.author_type
+      - content_author.yn
+    alias: [作者总数, 作者数量, 创作人数]
+
+  - name: category_distribution
+    description: 各内容分类下的专辑数量分布，按分类层级和分类类型分组统计已上架专辑数。
+    relevant_columns:
+      - audio_album.id
+      - audio_album.category_id
+      - audio_album.album_status
+      - dim_audio_category.id
+      - dim_audio_category.category_name
+      - dim_audio_category.category_level
+      - dim_audio_category.category_type
+    alias: [内容分类分布, 分类内容数量, 类目分布]
+
+  - name: content_update_count
+    description: 指定时间段内新增或更新的内容数量，按更新类型（专辑上架、章节发布、批量章节发布等）和时间范围统计。
+    relevant_columns:
+      - album_update_record.id
+      - album_update_record.update_type
+      - album_update_record.updated_at_event
+      - album_update_record.track_count_delta
+      - album_update_record.duration_delta_seconds
+    alias: [内容更新数量, 更新内容数, 新增内容数]
+
+  - name: paid_content_count
+    description: 平台需要付费才能收听的内容数量，分为整本付费专辑数和按章付费章节数，可按价格类型分别统计。
+    relevant_columns:
+      - album_price_rule.id
+      - album_price_rule.price_type
+      - album_price_rule.album_id
+      - album_price_rule.yn
+      - album_price_rule.effective_from
+      - album_price_rule.effective_to
+      - audio_album.id
+      - audio_album.album_status
+    alias: [付费内容数量, 付费内容数, 付费专辑数, 需购买内容数]
