@@ -15,6 +15,7 @@ uv run -m generate.main --profile smoke   # 生成小规模测试数据（~500 �
 uv run -m generate.main --profile full    # 生成全量测试数据（~20000 用户）
 uv run -m generate.main --layers 1 2      # 只运行指定层
 uv run -m app.main               # 启动 API 服务（http://127.0.0.1:8000/docs）
+uv run python date-agent-fronted/server.py  # 启动 Agent 查询前端
 uv run -m pytest                 # 运行全部测试
 uv run -m pytest tests/test_content_api.py -k test_categories   # 运行单个测试
 uv run ruff check .              # Lint
@@ -49,7 +50,7 @@ DEMO_PAYMENT_SIGNATURE=mock-payment-signature
 
 ```
 app/              # API 应用
-  main.py         # FastAPI 入口，注册 10 个 router + 全局异常处理（AppError / RequestValidationError / ValueError）
+  main.py         # FastAPI 入口，注册 11 个 router（10 个业务 + 1 个 Agent query）+ 全局异常处理（AppError / RequestValidationError / ValueError）+ CORS + 请求 ID 中间件
   config.py       # .env 配置加载（DB_CONFIG, APP_PORT, DEMO_PAYMENT_SIGNATURE）
   database.py     # PyMySQL 封装：db_cursor() 事务 context manager + fetch_one/fetch_all/execute/executemany
   dependencies.py # FastAPI Depends：从 X-User-Id header 解析并验证当前用户
@@ -139,7 +140,7 @@ class SomeRequest(BaseModel):
 
 ### 测试模式
 
-- 不连真实数据库
+- 不连真实数据库（`test_db_integration.py` 除外，该文件连接真实 DB 做集成测试）
 - `helpers.FakeCursor` 模拟游标，通过 `on_execute` 回调控制返回结果：
 
 ```python
@@ -198,7 +199,7 @@ docker compose down               # 停止
 
 ### .env 补充
 
-Agent 系统额外需要 `conf/app_config.yaml` 中的 LLM API key（DeepSeek），以及 `.env` 中初始化 `meta` 库的配置：
+Agent 系统额外需要 `conf/app_config.yaml` 中的 LLM API key（DeepSeek，模型 `deepseek-chat`），以及 `.env` 中初始化 `meta` 库的配置：
 
 ```bash
 META_DB_HOST=127.0.0.1
@@ -227,14 +228,17 @@ uv run -m app.scripts.build_meta_knowledge -c conf/metric_config.yaml
 ```
 用户问题 (POST /api/query, SSE 流式)
   → 关键词提取 (jieba 分词)
-  → 并行召回：Qdrant(列+指标) + ES(字段值)
+  → 并行召回：Qdrant 列 + Qdrant 指标 + ES 字段值（三路并行）
   → 合并去重，补全外键/主键
-  → LLM 过滤不相关的指标和表列
+  → LLM 过滤不相关的指标 + LLM 过滤不相关的表列（两路并行）
   → 补充日期上下文 + DB 方言信息
-  → LLM 生成 SQL
-  → MySQL EXPLAIN 校验 → 失败则 LLM 纠错
-  → 执行 SQL，流式返回结果
+  → LLM 生成 SQL（deepseek-chat）
+  → MySQL EXPLAIN 校验
+    ├─ 通过 → 执行 SQL → 流式返回
+    └─ 失败 → LLM 纠错 → 执行 SQL → 流式返回
 ```
+
+实际 graph 定义见 `app/agent/graph.py`，部分节点间存在并行执行关系。
 
 ### 新增模块
 
