@@ -43,7 +43,8 @@ uv sync  # 安装依赖
 uv run init_db.py  # 初始化数据库
 uv run -m generate.main --profile full  # 生成数据
 
-uv run -m app.main  # 启动服务
+uv run -m app.main  # 启动后端服务
+uv run python date-agent-fronted/server.py 启动前端
 ```
 
 服务启动后访问 FastAPI 文档：

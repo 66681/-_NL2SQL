@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>听书问数 — 数据管理平台</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- ====== 侧边栏 ====== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 17l6-6-6-6"/><path d="M9 17l6-6-6-6"/><path d="M15 19l6-7-6-7"/>
+      </svg>
+      <span class="brand-text">听书问数</span>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <!-- JS 动态渲染导航 -->
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info" id="sidebarUser">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-meta">
+          <span class="user-name" id="userName">未设置用户</span>
+          <span class="user-role" id="userRole">访客模式</span>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-outline" id="btnSetUserId" title="设置当前用户 ID">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ====== 主内容区 ====== -->
+  <main class="main" id="main">
+    <!-- 页面头部 -->
+    <header class="page-header" id="pageHeader">
+      <button class="btn btn-icon mobile-menu-btn" id="btnToggleSidebar" title="菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+          <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+      </button>
+      <h1 class="page-title" id="pageTitle">数据概览</h1>
+      <div class="header-actions" id="headerActions"></div>
+    </header>
+
+    <!-- 页面内容容器 -->
+    <div class="page-content" id="pageContent">
+      <!-- 各页面动态渲染到此 -->
+    </div>
+  </main>
+
+  <!-- ====== 全局模态框容器 ====== -->
+  <div class="modal-overlay" id="modalOverlay" style="display:none">
+    <div class="modal" id="modalContainer">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <button class="btn btn-icon modal-close" id="btnModalClose" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ====== 确认对话框 ====== -->
+  <div class="modal-overlay" id="confirmOverlay" style="display:none">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmTitle">确认操作</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="btnConfirmCancel">取消</button>
+        <button class="btn btn-danger" id="btnConfirmOk">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== Toast 通知容器 ====== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ====== 加载遮罩 ====== -->
+  <div class="loading-overlay" id="loadingOverlay" style="display:none">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- ====== 用户 ID 设置弹窗（内联模板） ====== -->
+  <template id="tmplSetUserId">
+    <form id="formSetUserId" class="form">
+      <div class="form-group">
+        <label class="form-label" for="inputUserId">用户 ID</label>
+        <input type="number" class="form-input" id="inputUserId" placeholder="输入数字用户 ID，留空则为访客模式" min="1">
+        <span class="form-hint">留空 = 访客模式（仅浏览公开内容）。必填接口需要有效用户。</span>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" id="btnClearUserId">清除（访客模式）</button>
+        <button type="submit" class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </template>
+
+  <!-- ====== JavaScript ====== -->
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

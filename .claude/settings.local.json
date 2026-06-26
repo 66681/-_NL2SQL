@@ -18,7 +18,16 @@
       "Bash(tail *)",
       "Bash(find *)",
       "Bash(ls -la \"c:/Users/Seren/Documents/AI_Project/py_ws/code/10_vibe coding/tsws/\" 2>/dev/null || echo \"Path with space does not exist\")",
-      "Read(//c/Users/Seren/Documents/AI_Project/py_ws/code/10_vibe coding/**)"
+      "Read(//c/Users/Seren/Documents/AI_Project/py_ws/code/10_vibe coding/**)",
+      "WebFetch(domain:127.0.0.1)",
+      "Bash(curl -s http://127.0.0.1:8000/openapi.json)",
+      "Bash(node -e ' *)",
+      "Bash(uv run *)",
+      "Bash(python -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('paths:', len\\(d['paths']\\)\\); [print\\(f'  {m.upper\\(\\):6s} {p}'\\) for p,mv in sorted\\(d['paths'].items\\(\\)\\) for m in mv]\")",
+      "Bash(curl -s -X POST http://127.0.0.1:8000/api/query -H \"Content-Type: application/json\" -d '{\"query\":\"有多少张专辑\"}' -H \"Accept: text/event-stream\")",
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS: %{http_code}\" -X POST http://127.0.0.1:8000/api/query -H \"Content-Type: application/json\" -d '{\"query\":\"test\"}')",
+      "Bash(curl -s -X POST http://127.0.0.1:8000/api/query -H \"Content-Type: application/json\" -d '{\"query\":\"有哪些专辑分类？\"}' -H \"Accept: text/event-stream\")",
+      "Bash(node -e \"const fs=require\\('fs'\\); try { new Function\\(fs.readFileSync\\('date-agent-fronted/js/api.js','utf-8'\\)\\); console.log\\('api.js: OK'\\); } catch\\(e\\) { console.log\\('ERROR:', e.message\\); }\")"
     ],
     "deny": [
       "Read(**/.env*)",
