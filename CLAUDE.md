@@ -173,3 +173,88 @@ monkeypatch.setattr(router_module, "fetch_all", lambda *a, **kw: cursor.fetchall
 
 - ruff（含 isort `I` 规则）
 - pyright `typeCheckingMode: basic`
+
+## Agent 系统（听书问数）
+
+基于 LangGraph 的自然语言查数 Agent，将用户中文问题转为 SQL 执行并流式返回结果。
+
+### 基础设施（Docker）
+
+```bash
+cd docker
+docker compose up -d              # 启动全部 5 个基础设施服务
+docker compose down               # 停止
+```
+
+| 服务 | 端口 | 用途 |
+|------|------|------|
+| MySQL 8.0 | 3306 | 业务库 `audio` + 元数据库 `meta` |
+| Elasticsearch 8.x + IK | 9200 | 字段值全文检索 |
+| Kibana | 5601 | ES 可视化管理 |
+| Qdrant v1.16 | 6333 | 表/列/指标的向量相似度检索 |
+| TEI (BGE-large-zh) | 8081 | 文本向量化（1024 维） |
+
+`app_config.yaml` 中 `db_meta` 连接 `meta` 库（Agent 自身知识库），`db_dw` 连接 `audio` 库（业务数据仓库）。两个库都在同一个 MySQL 实例上。
+
+### .env 补充
+
+Agent 系统额外需要 `conf/app_config.yaml` 中的 LLM API key（DeepSeek），以及 `.env` 中初始化 `meta` 库的配置：
+
+```bash
+META_DB_HOST=127.0.0.1
+META_DB_PORT=3306
+META_DB_USER=root
+META_DB_PASSWORD=123321
+META_DB_NAME=meta
+```
+
+### 知识库构建
+
+Agent 依赖预构建的元数据知识库（表、列、指标），存储在 `meta` MySQL + Qdrant 向量库 + ES 全文索引中：
+
+```bash
+# 表/列元数据知识库
+uv run -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml
+
+# 指标知识库
+uv run -m app.scripts.build_meta_knowledge -c conf/metric_config.yaml
+```
+
+构建流程：读取 YAML → 写入 meta MySQL 表 → 向量化列名/描述/别名写入 Qdrant → 抽取字段 distinct 值写入 ES。
+
+### Agent 架构总览
+
+```
+用户问题 (POST /api/query, SSE 流式)
+  → 关键词提取 (jieba 分词)
+  → 并行召回：Qdrant(列+指标) + ES(字段值)
+  → 合并去重，补全外键/主键
+  → LLM 过滤不相关的指标和表列
+  → 补充日期上下文 + DB 方言信息
+  → LLM 生成 SQL
+  → MySQL EXPLAIN 校验 → 失败则 LLM 纠错
+  → 执行 SQL，流式返回结果
+```
+
+### 新增模块
+
+| 模块 | 模式 | 职责 |
+|------|------|------|
+| `app/agent/` | LangGraph StateGraph | 12 节点 Agent 流水线，节点定义在 `nodes/` 下各文件 |
+| `app/clients/` | Singleton Manager | ES / Qdrant / TEI Embedding / MySQL (meta + audio) 连接管理，全局单例，lifespan 初始化 |
+| `app/models/` | ORM + TypedDict | `mysql/` = meta 库的 SQLAlchemy 模型；`qdrant/` + `es/` = TypedDict 定义向量/文档 schema |
+| `app/repositories/` | Repository | 封装对 meta MySQL、audio MySQL（DW）、Qdrant（两集合）、ES 的数据访问 |
+| `app/services/` | Service | `MetaKnowledgeService` 构建知识库；`QueryService` 编排 Agent 图并流式输出 SSE |
+| `app/prompt/` | 文件加载 | `prompt_loader.py` 从 `prompts/*.prompt` 加载 LLM prompt 模板 |
+| `app/conf/` | OmegaConf | 类型化配置 dataclass，映射 `conf/app_config.yaml` |
+| `app/api/` | FastAPI Router | `/api/query` SSE 流式端点，通过 Depends 注入 `QueryService` |
+| `app/core/` | Lifespan + Loguru | `lifespan.py` 管理全部 client 生命周期；`log.py` 注入 request_id 到日志 |
+
+### 关键约定
+
+- **两个 MySQL 库**：`audio` = 业务数据（只读，执行用户 SQL），`meta` = Agent 元数据（表/列/指标定义）。`app/database.py` 的 `db_cursor()` 只用于原有的业务 API handler，Agent 系统使用 `DwMysqlRepository`（SQLAlchemy async）。
+- **SSE 输出格式**：`data:{json}\n\n`，前端逐块接收 Agent 各节点的执行结果。
+- **Prompt 模板**：存放在项目根 `prompts/` 目录，`.prompt` 后缀，通过 `loader_prompt(name)` 加载。
+- **向量维度固定 1024**：BGE-large-zh-v1.5 产出 1024 维向量，Qdrant collection 和 `app_config.yaml` 中必须一致。
+- **Agent 节点间通信**：通过 `DataAgentState`（TypedDict）共享状态，`DataAgentContext`（TypedDict）注入 repositories。节点函数签名统一为 `async (state: DataAgentState, runtime: Runtime[DataAgentContext])`。
+- **SQL 生成上下文**：LLM 生成 SQL 时已知当前日期、MySQL 版本/方言、相关表和列的完整 schema、相关指标定义。

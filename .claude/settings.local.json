@@ -16,7 +16,9 @@
       "Bash(cat *)",
       "Bash(head *)",
       "Bash(tail *)",
-      "Bash(find *)"
+      "Bash(find *)",
+      "Bash(ls -la \"c:/Users/Seren/Documents/AI_Project/py_ws/code/10_vibe coding/tsws/\" 2>/dev/null || echo \"Path with space does not exist\")",
+      "Read(//c/Users/Seren/Documents/AI_Project/py_ws/code/10_vibe coding/**)"
     ],
     "deny": [
       "Read(**/.env*)",
