@@ -46,6 +46,11 @@ class MetaKnowledgeService:
         meta_config: MetaConfig = OmegaConf.to_object(OmegaConf.merge(schema, context))
         logger.info("配置文件加载完成")
 
+        # 1.4 清空旧的知识库数据，支持重复执行
+        async with self.meta_mysql_repository.session.begin():
+            await self.meta_mysql_repository.clear_all_tables()
+        logger.info("已清空 meta 库旧数据")
+
         # 2.表信息处理
         if meta_config.tables:
             # 2.1 保存表信息到meta数据库

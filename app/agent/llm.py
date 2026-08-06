@@ -12,5 +12,8 @@ llm = init_chat_model(
 
 
 if __name__ == '__main__':
+    import langchain
+
+    print(langchain.__version__)
     for chunk in llm.stream("who are you ?"):
         print(chunk.text, end="", flush=True)

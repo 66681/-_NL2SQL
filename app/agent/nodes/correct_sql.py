@@ -46,6 +46,7 @@ async def correct_sql(state: DataAgentState, runtime: Runtime[DataAgentContext])
             "sql": sql
         })
 
+        writer({"sql": sql, "stage": "校正后的SQL"})
         logger.info(f"校正的sql语句\n：{sql}")
         return {"sql": sql}
     except Exception as e:

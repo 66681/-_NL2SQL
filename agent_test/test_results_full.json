@@ -1,0 +1,860 @@
+{
+  "summary": {
+    "total": 20,
+    "passed": 20,
+    "by_diff": {
+      "easy": {
+        "total": 4,
+        "passed": 4
+      },
+      "medium": {
+        "total": 6,
+        "passed": 6
+      },
+      "hard": {
+        "total": 6,
+        "passed": 6
+      },
+      "very_hard": {
+        "total": 4,
+        "passed": 4
+      }
+    }
+  },
+  "results": [
+    {
+      "id": 1,
+      "diff": "easy",
+      "question": "咱们平台一共有多少本有声书？",
+      "pass": true,
+      "reason": "数值近似: 期望1133.0, 实际1091.0",
+      "elapsed": 4.43,
+      "agent_result": [
+        {
+          "total_album_count": 1091
+        }
+      ],
+      "expected_result": [
+        {
+          "cnt": 1133
+        }
+      ],
+      "agent_sql": "SELECT COUNT(*) AS total_album_count FROM audio_album WHERE album_type = 'audiobook';",
+      "correct_sql": "SELECT COUNT(*) FROM audio_album",
+      "sql_generated": "SELECT COUNT(*) AS total_album_count FROM audio_album WHERE album_type = 'audiobook';",
+      "sql_corrected": null,
+      "sql_executed": "SELECT COUNT(*) AS total_album_count FROM audio_album WHERE album_type = 'audiobook';"
+    },
+    {
+      "id": 2,
+      "diff": "easy",
+      "question": "现在有多少注册用户？",
+      "pass": true,
+      "reason": "数值一致",
+      "elapsed": 4.07,
+      "agent_result": [
+        {
+          "注册用户数": 20000
+        }
+      ],
+      "expected_result": [
+        {
+          "cnt": 20000
+        }
+      ],
+      "agent_sql": "SELECT COUNT(*) AS 注册用户数 FROM user_account;",
+      "correct_sql": "SELECT COUNT(*) FROM user_account",
+      "sql_generated": "SELECT COUNT(*) AS 注册用户数 FROM user_account;",
+      "sql_corrected": null,
+      "sql_executed": "SELECT COUNT(*) AS 注册用户数 FROM user_account;"
+    },
+    {
+      "id": 3,
+      "diff": "easy",
+      "question": "总共有多少个音频章节？",
+      "pass": true,
+      "reason": "数值一致",
+      "elapsed": 4.79,
+      "agent_result": [
+        {
+          "total_track_count": 30969
+        }
+      ],
+      "expected_result": [
+        {
+          "cnt": 30969
+        }
+      ],
+      "agent_sql": "SELECT COUNT(id) AS total_track_count FROM audio_track;",
+      "correct_sql": "SELECT COUNT(*) FROM audio_track",
+      "sql_generated": "SELECT COUNT(id) AS total_track_count FROM audio_track;",
+      "sql_corrected": null,
+      "sql_executed": "SELECT COUNT(id) AS total_track_count FROM audio_track;"
+    },
+    {
+      "id": 4,
+      "diff": "easy",
+      "question": "账号状态正常的用户有多少？",
+      "pass": true,
+      "reason": "数值一致",
+      "elapsed": 4.84,
+      "agent_result": [
+        {
+          "normal_user_count": 19217
+        }
+      ],
+      "expected_result": [
+        {
+          "cnt": 19217
+        }
+      ],
+      "agent_sql": "SELECT COUNT(*) AS normal_user_count FROM user_account WHERE account_status = 'normal';",
+      "correct_sql": "SELECT COUNT(*) FROM user_account WHERE account_status='normal'",
+      "sql_generated": "SELECT COUNT(*) AS normal_user_count FROM user_account WHERE account_status = 'normal';",
+      "sql_corrected": null,
+      "sql_executed": "SELECT COUNT(*) AS normal_user_count FROM user_account WHERE account_status = 'normal';"
+    },
+    {
+      "id": 5,
+      "diff": "medium",
+      "question": "目前还在有效期内的VIP和SVIP会员有多少人？",
+      "pass": true,
+      "reason": "数值近似: 期望9083.0, 实际8890.0",
+      "elapsed": 5.41,
+      "agent_result": [
+        {
+          "vip_svip_count": 8890
+        }
+      ],
+      "expected_result": [
+        {
+          "cnt": 9083
+        }
+      ],
+      "agent_sql": "SELECT COUNT(DISTINCT user_id) AS vip_svip_count\nFROM member_account\nWHERE member_level IN ('vip', 'svip')\n  AND member_status = 'active'\n  AND valid_from <= '2026-06-26'\n  AND (valid_to >= '2026-06-26' OR valid_to IS NULL)",
+      "correct_sql": "SELECT COUNT(DISTINCT user_id) FROM member_account WHERE member_level IN ('vip','svip') AND member_status='active'",
+      "sql_generated": "SELECT COUNT(DISTINCT user_id) AS vip_svip_count\nFROM member_account\nWHERE member_level IN ('vip', 'svip')\n  AND member_status = 'active'\n  AND valid_from <= '2026-06-26'\n  AND (valid_to >= '2026-06-26' OR valid_to IS NULL)",
+      "sql_corrected": null,
+      "sql_executed": "SELECT COUNT(DISTINCT user_id) AS vip_svip_count\nFROM member_account\nWHERE member_level IN ('vip', 'svip')\n  AND member_status = 'active'\n  AND valid_from <= '2026-06-26'\n  AND (valid_to >= '2026-06-26' OR valid_to IS NULL)"
+    },
+    {
+      "id": 6,
+      "diff": "medium",
+      "question": "看一下每个分类下面有多少本有声书，列出前5个分类",
+      "pass": true,
+      "reason": "5行 (期望5)",
+      "elapsed": 5.18,
+      "agent_result": [
+        {
+          "category_name": "穿越架空",
+          "album_count": 155
+        },
+        {
+          "category_name": "都市传说",
+          "album_count": 136
+        },
+        {
+          "category_name": "玄幻奇幻",
+          "album_count": 91
+        },
+        {
+          "category_name": "现代言情",
+          "album_count": 77
+        },
+        {
+          "category_name": "古代言情",
+          "album_count": 65
+        }
+      ],
+      "expected_result": [
+        {
+          "category_name": "穿越架空",
+          "cnt": 155
+        },
+        {
+          "category_name": "都市传说",
+          "cnt": 136
+        },
+        {
+          "category_name": "玄幻奇幻",
+          "cnt": 91
+        },
+        {
+          "category_name": "现代言情",
+          "cnt": 77
+        },
+        {
+          "category_name": "古代言情",
+          "cnt": 65
+        }
+      ],
+      "agent_sql": "SELECT c.category_name, COUNT(a.id) AS album_count\nFROM audio_album a\nJOIN dim_audio_category c ON a.category_id = c.id\nWHERE a.album_status = 'published'\nGROUP BY c.category_name\nORDER BY album_count DESC\nLIMIT 5",
+      "correct_sql": "SELECT c.category_name, COUNT(*) AS cnt FROM audio_album a JOIN dim_audio_category c ON a.category_id=c.id GROUP BY c.id, c.category_name ORDER BY cnt DESC LIMIT 5",
+      "sql_generated": "SELECT c.category_name, COUNT(a.id) AS album_count\nFROM audio_album a\nJOIN dim_audio_category c ON a.category_id = c.id\nWHERE a.album_status = 'published'\nGROUP BY c.category_name\nORDER BY album_count DESC\nLIMIT 5",
+      "sql_corrected": null,
+      "sql_executed": "SELECT c.category_name, COUNT(a.id) AS album_count\nFROM audio_album a\nJOIN dim_audio_category c ON a.category_id = c.id\nWHERE a.album_status = 'published'\nGROUP BY c.category_name\nORDER BY album_count DESC\nLIMIT 5"
+    },
+    {
+      "id": 7,
+      "diff": "medium",
+      "question": "每个主播名下有多少本有声书？按数量排个名，看前5名",
+      "pass": true,
+      "reason": "5行 (期望5)",
+      "elapsed": 6.59,
+      "agent_result": [
+        {
+          "narrator_name": "冠冠",
+          "album_count": 1
+        },
+        {
+          "narrator_name": "弹冠剧社",
+          "album_count": 1
+        },
+        {
+          "narrator_name": "清风有声书",
+          "album_count": 1
+        },
+        {
+          "narrator_name": "丹斐有声",
+          "album_count": 1
+        },
+        {
+          "narrator_name": "周建龙本尊",
+          "album_count": 1
+        }
+      ],
+      "expected_result": [
+        {
+          "narrator_name": "冠冠",
+          "cnt": 1
+        },
+        {
+          "narrator_name": "弹冠剧社",
+          "cnt": 1
+        },
+        {
+          "narrator_name": "清风有声书",
+          "cnt": 1
+        },
+        {
+          "narrator_name": "丹斐有声",
+          "cnt": 1
+        },
+        {
+          "narrator_name": "周建龙本尊",
+          "cnt": 1
+        }
+      ],
+      "agent_sql": "SELECT cn.narrator_name, COUNT(DISTINCT aa.id) AS album_count\nFROM content_narrator cn\nJOIN album_narrator_rel anr ON cn.id = anr.narrator_id\nJOIN audio_album aa ON anr.album_id = aa.id\nGROUP BY cn.id, cn.narrator_name\nORDER BY album_count DESC\nLIMIT 5",
+      "correct_sql": "SELECT n.narrator_name, COUNT(*) AS cnt FROM album_narrator_rel anr JOIN content_narrator n ON anr.narrator_id=n.id GROUP BY n.id, n.narrator_name ORDER BY cnt DESC LIMIT 5",
+      "sql_generated": "SELECT cn.narrator_name, COUNT(DISTINCT aa.id) AS album_count\nFROM content_narrator cn\nJOIN album_narrator_rel anr ON cn.id = anr.narrator_id\nJOIN audio_album aa ON anr.album_id = aa.id\nGROUP BY cn.id, cn.narrator_name\nORDER BY album_count DESC\nLIMIT 5",
+      "sql_corrected": null,
+      "sql_executed": "SELECT cn.narrator_name, COUNT(DISTINCT aa.id) AS album_count\nFROM content_narrator cn\nJOIN album_narrator_rel anr ON cn.id = anr.narrator_id\nJOIN audio_album aa ON anr.album_id = aa.id\nGROUP BY cn.id, cn.narrator_name\nORDER BY album_count DESC\nLIMIT 5"
+    },
+    {
+      "id": 8,
+      "diff": "medium",
+      "question": "每个渠道来了多少已支付的订单？金额也帮我算出来",
+      "pass": true,
+      "reason": "5行 (期望5)",
+      "elapsed": 6.15,
+      "agent_result": [
+        {
+          "channel_name": "小程序",
+          "paid_order_count": 12000,
+          "total_paid_amount": "435486.10"
+        },
+        {
+          "channel_name": "合作渠道",
+          "paid_order_count": 12000,
+          "total_paid_amount": "438315.48"
+        },
+        {
+          "channel_name": "车载端",
+          "paid_order_count": 12000,
+          "total_paid_amount": "428093.08"
+        },
+        {
+          "channel_name": "官网 Web",
+          "paid_order_count": 12000,
+          "total_paid_amount": "443264.40"
+        },
+        {
+          "channel_name": "移动 App",
+          "paid_order_count": 6000,
+          "total_paid_amount": "222330.00"
+        }
+      ],
+      "expected_result": [
+        {
+          "channel_name": "小程序",
+          "cnt": 12000,
+          "total": 435486.1
+        },
+        {
+          "channel_name": "合作渠道",
+          "cnt": 12000,
+          "total": 438315.48
+        },
+        {
+          "channel_name": "车载端",
+          "cnt": 12000,
+          "total": 428093.08
+        },
+        {
+          "channel_name": "官网 Web",
+          "cnt": 12000,
+          "total": 443264.4
+        },
+        {
+          "channel_name": "移动 App",
+          "cnt": 6000,
+          "total": 222330.0
+        }
+      ],
+      "agent_sql": "SELECT c.channel_name, COUNT(co.id) AS paid_order_count, SUM(co.payable_amount) AS total_paid_amount FROM content_order co JOIN dim_channel c ON co.channel_id = c.id WHERE co.order_status = 'paid' GROUP BY c.channel_name",
+      "correct_sql": "SELECT ch.channel_name, COUNT(*) AS cnt, ROUND(SUM(o.payable_amount),2) AS total FROM content_order o JOIN dim_channel ch ON o.channel_id=ch.id WHERE o.order_status='paid' GROUP BY ch.id, ch.channel_name ORDER BY cnt DESC",
+      "sql_generated": "SELECT c.channel_name, COUNT(co.id) AS paid_order_count, SUM(co.payable_amount) AS total_paid_amount FROM content_order co JOIN dim_channel c ON co.channel_id = c.id WHERE co.order_status = 'paid' GROUP BY c.channel_name",
+      "sql_corrected": null,
+      "sql_executed": "SELECT c.channel_name, COUNT(co.id) AS paid_order_count, SUM(co.payable_amount) AS total_paid_amount FROM content_order co JOIN dim_channel c ON co.channel_id = c.id WHERE co.order_status = 'paid' GROUP BY c.channel_name"
+    },
+    {
+      "id": 9,
+      "diff": "medium",
+      "question": "统计不同会员等级的用户数量，以及各占多少比例",
+      "pass": true,
+      "reason": "数值一致",
+      "elapsed": 5.5,
+      "agent_result": [
+        {
+          "member_level": "normal",
+          "user_count": 10250,
+          "percentage": "51.2500"
+        },
+        {
+          "member_level": "vip",
+          "user_count": 9750,
+          "percentage": "48.7500"
+        }
+      ],
+      "expected_result": [
+        {
+          "member_level": "normal",
+          "cnt": 10250,
+          "pct": 51.3
+        },
+        {
+          "member_level": "vip",
+          "cnt": 9750,
+          "pct": 48.8
+        }
+      ],
+      "agent_sql": "SELECT \n  ma.member_level,\n  COUNT(DISTINCT ma.user_id) AS user_count,\n  COUNT(DISTINCT ma.user_id) / (SELECT COUNT(DISTINCT user_id) FROM member_account) * 100 AS percentage\nFROM member_account ma\nGROUP BY ma.member_level",
+      "correct_sql": "SELECT member_level, COUNT(*) AS cnt, ROUND(COUNT(*)*100.0/(SELECT COUNT(*) FROM member_account),1) AS pct FROM member_account GROUP BY member_level",
+      "sql_generated": "SELECT \n  ma.member_level,\n  COUNT(DISTINCT ma.user_id) AS user_count,\n  COUNT(DISTINCT ma.user_id) / (SELECT COUNT(DISTINCT user_id) FROM member_account) * 100 AS percentage\nFROM member_account ma\nGROUP BY ma.member_level",
+      "sql_corrected": null,
+      "sql_executed": "SELECT \n  ma.member_level,\n  COUNT(DISTINCT ma.user_id) AS user_count,\n  COUNT(DISTINCT ma.user_id) / (SELECT COUNT(DISTINCT user_id) FROM member_account) * 100 AS percentage\nFROM member_account ma\nGROUP BY ma.member_level"
+    },
+    {
+      "id": 10,
+      "diff": "medium",
+      "question": "我想看看专辑上架数量每个月的走势变化",
+      "pass": true,
+      "reason": "61行 (期望50-70)",
+      "elapsed": 6.57,
+      "agent_result": [
+        {
+          "month": "2013-08",
+          "album_count": 1
+        },
+        {
+          "month": "2015-08",
+          "album_count": 1
+        },
+        {
+          "month": "2016-12",
+          "album_count": 1
+        },
+        {
+          "month": "2018-01",
+          "album_count": 3
+        },
+        {
+          "month": "2018-06",
+          "album_count": 1
+        }
+      ],
+      "expected_result": [
+        {
+          "month": "2013-08",
+          "cnt": 1
+        },
+        {
+          "month": "2015-08",
+          "cnt": 1
+        },
+        {
+          "month": "2016-12",
+          "cnt": 1
+        },
+        {
+          "month": "2018-01",
+          "cnt": 3
+        },
+        {
+          "month": "2018-06",
+          "cnt": 1
+        }
+      ],
+      "agent_sql": "SELECT DATE_FORMAT(a.published_at, '%Y-%m') AS month, COUNT(a.id) AS album_count\nFROM audio_album a\nWHERE a.album_status = 'published'\nGROUP BY DATE_FORMAT(a.published_at, '%Y-%m')\nORDER BY month",
+      "correct_sql": "SELECT DATE_FORMAT(published_at,'%Y-%m') AS month, COUNT(*) AS cnt FROM audio_album WHERE published_at IS NOT NULL GROUP BY DATE_FORMAT(published_at,'%Y-%m') ORDER BY month",
+      "sql_generated": "SELECT DATE_FORMAT(a.published_at, '%Y-%m') AS month, COUNT(a.id) AS album_count\nFROM audio_album a\nWHERE a.album_status = 'published'\nGROUP BY DATE_FORMAT(a.published_at, '%Y-%m')\nORDER BY month",
+      "sql_corrected": null,
+      "sql_executed": "SELECT DATE_FORMAT(a.published_at, '%Y-%m') AS month, COUNT(a.id) AS album_count\nFROM audio_album a\nWHERE a.album_status = 'published'\nGROUP BY DATE_FORMAT(a.published_at, '%Y-%m')\nORDER BY month"
+    },
+    {
+      "id": 11,
+      "diff": "hard",
+      "question": "哪些有声书的评论数最多？帮我列出前5名，要有专辑名称和评论数",
+      "pass": true,
+      "reason": "5行 (期望5)",
+      "elapsed": 6.35,
+      "agent_result": [
+        {
+          "album_title": "御宴",
+          "comment_count": 46
+        },
+        {
+          "album_title": "重生六零福气包：我在全球疯狂囤货",
+          "comment_count": 46
+        },
+        {
+          "album_title": "最强冥界杀神",
+          "comment_count": 46
+        },
+        {
+          "album_title": "顶级溺宠",
+          "comment_count": 46
+        },
+        {
+          "album_title": "最后一个道士|完本畅听|骨头播|道士不好惹原班人马|风水秘术神作",
+          "comment_count": 46
+        }
+      ],
+      "expected_result": [
+        {
+          "album_title": "御宴",
+          "cnt": 46
+        },
+        {
+          "album_title": "重生六零福气包：我在全球疯狂囤货",
+          "cnt": 46
+        },
+        {
+          "album_title": "最强冥界杀神",
+          "cnt": 46
+        },
+        {
+          "album_title": "顶级溺宠",
+          "cnt": 46
+        },
+        {
+          "album_title": "最后一个道士|完本畅听|骨头播|道士不好惹原班人马|风水秘术神作",
+          "cnt": 46
+        }
+      ],
+      "agent_sql": "SELECT a.album_title, COUNT(c.id) AS comment_count FROM audio_album a LEFT JOIN content_comment c ON c.target_type = 'album' AND c.target_id = a.id GROUP BY a.id, a.album_title ORDER BY comment_count DESC LIMIT 5",
+      "correct_sql": "SELECT a.album_title, COUNT(*) AS cnt FROM content_comment cc JOIN audio_album a ON cc.target_id=a.id WHERE cc.target_type='album' GROUP BY a.id, a.album_title ORDER BY cnt DESC LIMIT 5",
+      "sql_generated": "SELECT a.album_title, COUNT(c.id) AS comment_count FROM audio_album a LEFT JOIN content_comment c ON c.target_type = 'album' AND c.target_id = a.id GROUP BY a.id, a.album_title ORDER BY comment_count DESC LIMIT 5",
+      "sql_corrected": null,
+      "sql_executed": "SELECT a.album_title, COUNT(c.id) AS comment_count FROM audio_album a LEFT JOIN content_comment c ON c.target_type = 'album' AND c.target_id = a.id GROUP BY a.id, a.album_title ORDER BY comment_count DESC LIMIT 5"
+    },
+    {
+      "id": 12,
+      "diff": "hard",
+      "question": "我们平台播放量最高的3本有声书是什么？",
+      "pass": true,
+      "reason": "3行 (期望3)",
+      "elapsed": 6.2,
+      "agent_result": [
+        {
+          "album_title": "仙逆|朱宇演播|热播动漫原著|全网追听经典版本|全篇完结",
+          "play_count": 3900000000
+        },
+        {
+          "album_title": "武极天下|丹羽道演播",
+          "play_count": 2800000000
+        },
+        {
+          "album_title": "斗破苍穹|《缘起》篇动漫热播|大灰狼演播",
+          "play_count": 2300000000
+        }
+      ],
+      "expected_result": [
+        {
+          "album_title": "仙逆|朱宇演播|热播动漫原著|全网追听经典版本|全篇完结",
+          "play_count": 3900000000
+        },
+        {
+          "album_title": "武极天下|丹羽道演播",
+          "play_count": 2800000000
+        },
+        {
+          "album_title": "斗破苍穹|《缘起》篇动漫热播|大灰狼演播",
+          "play_count": 2300000000
+        }
+      ],
+      "agent_sql": "SELECT album_title, play_count FROM audio_album WHERE album_type = 'audiobook' ORDER BY play_count DESC LIMIT 3",
+      "correct_sql": "SELECT album_title, play_count FROM audio_album ORDER BY play_count DESC LIMIT 3",
+      "sql_generated": "SELECT album_title, play_count FROM audio_album WHERE album_type = 'audiobook' ORDER BY play_count DESC LIMIT 3",
+      "sql_corrected": null,
+      "sql_executed": "SELECT album_title, play_count FROM audio_album WHERE album_type = 'audiobook' ORDER BY play_count DESC LIMIT 3"
+    },
+    {
+      "id": 13,
+      "diff": "hard",
+      "question": "哪些主播的粉丝最多？帮我排出前5名",
+      "pass": true,
+      "reason": "5行 (期望5)",
+      "elapsed": 4.61,
+      "agent_result": [
+        {
+          "narrator_name": "冠冠",
+          "follower_count": 422810
+        },
+        {
+          "narrator_name": "刘忙",
+          "follower_count": 82503
+        },
+        {
+          "narrator_name": "说书人臧汝德",
+          "follower_count": 50102
+        },
+        {
+          "narrator_name": "曲中人有故事",
+          "follower_count": 36515
+        },
+        {
+          "narrator_name": "单田芳",
+          "follower_count": 30426
+        }
+      ],
+      "expected_result": [
+        {
+          "narrator_name": "亦心小姐姐",
+          "fan_count": 18
+        },
+        {
+          "narrator_name": "弹冠剧社",
+          "fan_count": 18
+        },
+        {
+          "narrator_name": "曲中人工作室",
+          "fan_count": 18
+        },
+        {
+          "narrator_name": "清风有声书",
+          "fan_count": 18
+        },
+        {
+          "narrator_name": "五道口有声剧社",
+          "fan_count": 18
+        }
+      ],
+      "agent_sql": "SELECT cn.narrator_name, cn.follower_count FROM content_narrator cn ORDER BY cn.follower_count DESC LIMIT 5",
+      "correct_sql": "SELECT n.narrator_name, COUNT(*) AS fan_count FROM user_follow uf JOIN content_narrator n ON uf.target_id=n.id WHERE uf.target_type='narrator' AND uf.follow_status='following' GROUP BY n.id, n.narrator_name ORDER BY fan_count DESC LIMIT 5",
+      "sql_generated": "SELECT cn.narrator_name, cn.follower_count FROM content_narrator cn ORDER BY cn.follower_count DESC LIMIT 5",
+      "sql_corrected": null,
+      "sql_executed": "SELECT cn.narrator_name, cn.follower_count FROM content_narrator cn ORDER BY cn.follower_count DESC LIMIT 5"
+    },
+    {
+      "id": 14,
+      "diff": "hard",
+      "question": "不同类型的订单（VIP、专辑、章节、组合包）各卖了多少？总金额多少？",
+      "pass": true,
+      "reason": "数值一致",
+      "elapsed": 6.76,
+      "agent_result": [
+        {
+          "order_type": "album",
+          "order_count": 18236,
+          "total_amount": "390086.40"
+        },
+        {
+          "order_type": "bundle",
+          "order_count": 4384,
+          "total_amount": "3422.46"
+        },
+        {
+          "order_type": "track",
+          "order_count": 15013,
+          "total_amount": "11728.20"
+        },
+        {
+          "order_type": "vip",
+          "order_count": 16367,
+          "total_amount": "1562252.00"
+        }
+      ],
+      "expected_result": [
+        {
+          "order_type": "album",
+          "cnt": 18236,
+          "total": 390086.4
+        },
+        {
+          "order_type": "vip",
+          "cnt": 16367,
+          "total": 1562252.0
+        },
+        {
+          "order_type": "track",
+          "cnt": 15013,
+          "total": 11728.2
+        },
+        {
+          "order_type": "bundle",
+          "cnt": 4384,
+          "total": 3422.46
+        }
+      ],
+      "agent_sql": "SELECT co.order_type, COUNT(DISTINCT co.id) AS order_count, SUM(co.payable_amount) AS total_amount FROM content_order co WHERE co.order_status = 'paid' GROUP BY co.order_type",
+      "correct_sql": "SELECT order_type, COUNT(*) AS cnt, ROUND(SUM(payable_amount),2) AS total FROM content_order WHERE order_status='paid' GROUP BY order_type ORDER BY cnt DESC",
+      "sql_generated": "SELECT co.order_type, COUNT(DISTINCT co.id) AS order_count, SUM(co.payable_amount) AS total_amount FROM content_order co WHERE co.order_status = 'paid' GROUP BY co.order_type",
+      "sql_corrected": null,
+      "sql_executed": "SELECT co.order_type, COUNT(DISTINCT co.id) AS order_count, SUM(co.payable_amount) AS total_amount FROM content_order co WHERE co.order_status = 'paid' GROUP BY co.order_type"
+    },
+    {
+      "id": 15,
+      "diff": "hard",
+      "question": "各种VIP套餐分别卖出了多少份？帮我从高到低排一下",
+      "pass": true,
+      "reason": "6行 (期望6)",
+      "elapsed": 6.35,
+      "agent_result": [
+        {
+          "plan_name": "SVIP 年度会员",
+          "卖出份数": 3069
+        },
+        {
+          "plan_name": "SVIP 月度会员",
+          "卖出份数": 3006
+        },
+        {
+          "plan_name": "VIP 季度会员",
+          "卖出份数": 2986
+        },
+        {
+          "plan_name": "VIP 年度会员",
+          "卖出份数": 2478
+        },
+        {
+          "plan_name": "SVIP 季度会员",
+          "卖出份数": 2427
+        }
+      ],
+      "expected_result": [
+        {
+          "plan_name": "SVIP 年度会员",
+          "sales": 3069
+        },
+        {
+          "plan_name": "SVIP 月度会员",
+          "sales": 3006
+        },
+        {
+          "plan_name": "VIP 季度会员",
+          "sales": 2986
+        },
+        {
+          "plan_name": "VIP 年度会员",
+          "sales": 2478
+        },
+        {
+          "plan_name": "SVIP 季度会员",
+          "sales": 2427
+        }
+      ],
+      "agent_sql": "SELECT vp.plan_name, COUNT(coi.id) AS 卖出份数\nFROM content_order_item coi\nJOIN content_order co ON coi.order_id = co.id\nJOIN vip_plan vp ON coi.vip_plan_id = vp.id\nWHERE coi.item_type = 'vip_plan'\n  AND co.order_type = 'vip'\n  AND co.order_status = 'paid'\nGROUP BY vp.plan_name\nORDER BY 卖出份数 DESC",
+      "correct_sql": "SELECT vp.plan_name, COUNT(*) AS sales FROM content_order_item coi JOIN content_order co ON coi.order_id=co.id AND co.order_status='paid' JOIN vip_plan vp ON coi.vip_plan_id=vp.id WHERE coi.item_type='vip_plan' GROUP BY vp.id, vp.plan_name ORDER BY sales DESC",
+      "sql_generated": "SELECT vp.plan_name, COUNT(coi.id) AS 卖出份数\nFROM content_order_item coi\nJOIN content_order co ON coi.order_id = co.id\nJOIN vip_plan vp ON coi.vip_plan_id = vp.id\nWHERE coi.item_type = 'vip_plan'\n  AND co.order_type = 'vip'\n  AND co.order_status = 'paid'\nGROUP BY vp.plan_name\nORDER BY 卖出份数 DESC",
+      "sql_corrected": null,
+      "sql_executed": "SELECT vp.plan_name, COUNT(coi.id) AS 卖出份数\nFROM content_order_item coi\nJOIN content_order co ON coi.order_id = co.id\nJOIN vip_plan vp ON coi.vip_plan_id = vp.id\nWHERE coi.item_type = 'vip_plan'\n  AND co.order_type = 'vip'\n  AND co.order_status = 'paid'\nGROUP BY vp.plan_name\nORDER BY 卖出份数 DESC"
+    },
+    {
+      "id": 16,
+      "diff": "hard",
+      "question": "一天24小时中，哪个时段用户播放最活跃？按小时给我统计一下",
+      "pass": true,
+      "reason": "24行 (期望24)",
+      "elapsed": 6.5,
+      "agent_result": [
+        {
+          "hour": 18,
+          "play_count": 12642
+        },
+        {
+          "hour": 1,
+          "play_count": 12620
+        },
+        {
+          "hour": 20,
+          "play_count": 12614
+        },
+        {
+          "hour": 9,
+          "play_count": 12612
+        },
+        {
+          "hour": 0,
+          "play_count": 12599
+        }
+      ],
+      "expected_result": [
+        {
+          "hour": 0,
+          "cnt": 12599
+        },
+        {
+          "hour": 1,
+          "cnt": 12620
+        },
+        {
+          "hour": 2,
+          "cnt": 12477
+        },
+        {
+          "hour": 3,
+          "cnt": 12450
+        },
+        {
+          "hour": 4,
+          "cnt": 12418
+        }
+      ],
+      "agent_sql": "SELECT HOUR(play_start_at) AS hour, COUNT(*) AS play_count FROM play_session GROUP BY HOUR(play_start_at) ORDER BY play_count DESC",
+      "correct_sql": "SELECT HOUR(play_start_at) AS hour, COUNT(*) AS cnt FROM play_session WHERE play_start_at IS NOT NULL GROUP BY HOUR(play_start_at) ORDER BY hour",
+      "sql_generated": "SELECT HOUR(play_start_at) AS hour, COUNT(*) AS play_count FROM play_session GROUP BY HOUR(play_start_at) ORDER BY play_count DESC",
+      "sql_corrected": null,
+      "sql_executed": "SELECT HOUR(play_start_at) AS hour, COUNT(*) AS play_count FROM play_session GROUP BY HOUR(play_start_at) ORDER BY play_count DESC"
+    },
+    {
+      "id": 17,
+      "diff": "very_hard",
+      "question": "买了VIP的用户里面，有多少人在买VIP之前就已经收藏过有声书了？",
+      "pass": true,
+      "reason": "数值一致",
+      "elapsed": 7.41,
+      "agent_result": [
+        {
+          "COUNT(DISTINCT ub.user_id)": 10919
+        }
+      ],
+      "expected_result": [
+        {
+          "cnt": 10919
+        }
+      ],
+      "agent_sql": "SELECT COUNT(DISTINCT ub.user_id) \nFROM user_bookshelf ub \nJOIN content_order co ON ub.user_id = co.user_id \nWHERE co.order_type = 'vip' \n  AND co.order_status = 'paid' \n  AND ub.shelf_status IN ('favorited', 'subscribed') \n  AND ub.created_at < co.created_at",
+      "correct_sql": "SELECT COUNT(DISTINCT co.user_id) AS cnt FROM content_order co WHERE co.order_type='vip' AND co.order_status='paid' AND EXISTS (SELECT 1 FROM user_bookshelf ub WHERE ub.user_id=co.user_id AND ub.shelf_status IN ('favorited','subscribed') AND ub.created_at < co.created_at)",
+      "sql_generated": "SELECT COUNT(DISTINCT ub.user_id) \nFROM user_bookshelf ub \nJOIN content_order co ON ub.user_id = co.user_id \nWHERE co.order_type = 'vip' \n  AND co.order_status = 'paid' \n  AND ub.shelf_status IN ('favorited', 'subscribed') \n  AND ub.created_at < co.created_at",
+      "sql_corrected": null,
+      "sql_executed": "SELECT COUNT(DISTINCT ub.user_id) \nFROM user_bookshelf ub \nJOIN content_order co ON ub.user_id = co.user_id \nWHERE co.order_type = 'vip' \n  AND co.order_status = 'paid' \n  AND ub.shelf_status IN ('favorited', 'subscribed') \n  AND ub.created_at < co.created_at"
+    },
+    {
+      "id": 18,
+      "diff": "very_hard",
+      "question": "有没有用户既没收藏过任何有声书，也没写过任何评论？大概有多少？",
+      "pass": true,
+      "reason": "数值一致",
+      "elapsed": 6.16,
+      "agent_result": [
+        {
+          "user_count": 0
+        }
+      ],
+      "expected_result": [
+        {
+          "cnt": 0
+        }
+      ],
+      "agent_sql": "SELECT COUNT(DISTINCT ua.id) AS user_count\nFROM user_account ua\nLEFT JOIN user_bookshelf ub ON ua.id = ub.user_id AND ub.shelf_status IN ('favorited', 'subscribed')\nLEFT JOIN content_comment cc ON ua.id = cc.user_id\nWHERE ub.user_id IS NULL AND cc.user_id IS NULL",
+      "correct_sql": "SELECT COUNT(*) AS cnt FROM user_account ua WHERE ua.account_status='normal' AND ua.id NOT IN (SELECT DISTINCT user_id FROM user_bookshelf WHERE shelf_status IN ('favorited','subscribed')) AND ua.id NOT IN (SELECT DISTINCT user_id FROM content_comment)",
+      "sql_generated": "SELECT COUNT(DISTINCT ua.id) AS user_count\nFROM user_account ua\nLEFT JOIN user_bookshelf ub ON ua.id = ub.user_id AND ub.shelf_status IN ('favorited', 'subscribed')\nLEFT JOIN content_comment cc ON ua.id = cc.user_id\nWHERE ub.user_id IS NULL AND cc.user_id IS NULL",
+      "sql_corrected": null,
+      "sql_executed": "SELECT COUNT(DISTINCT ua.id) AS user_count\nFROM user_account ua\nLEFT JOIN user_bookshelf ub ON ua.id = ub.user_id AND ub.shelf_status IN ('favorited', 'subscribed')\nLEFT JOIN content_comment cc ON ua.id = cc.user_id\nWHERE ub.user_id IS NULL AND cc.user_id IS NULL"
+    },
+    {
+      "id": 19,
+      "diff": "very_hard",
+      "question": "有哪些有声书已经上架了，但从来没有用户播放过？",
+      "pass": true,
+      "reason": "均为空(0行)",
+      "elapsed": 6.26,
+      "agent_result": [],
+      "expected_result": [],
+      "agent_sql": "SELECT a.album_title FROM audio_album a WHERE a.album_status = 'published' AND NOT EXISTS (SELECT 1 FROM play_session p WHERE p.album_id = a.id)",
+      "correct_sql": "SELECT a.id, a.album_title FROM audio_album a WHERE a.album_status='published' AND a.id NOT IN (SELECT DISTINCT album_id FROM play_session) LIMIT 5",
+      "sql_generated": "SELECT a.album_title FROM audio_album a WHERE a.album_status = 'published' AND NOT EXISTS (SELECT 1 FROM play_session p WHERE p.album_id = a.id)",
+      "sql_corrected": null,
+      "sql_executed": "SELECT a.album_title FROM audio_album a WHERE a.album_status = 'published' AND NOT EXISTS (SELECT 1 FROM play_session p WHERE p.album_id = a.id)"
+    },
+    {
+      "id": 20,
+      "diff": "very_hard",
+      "question": "每个榜单里都收录了多少作品？列出所有榜单",
+      "pass": true,
+      "reason": "18行 (期望18)",
+      "elapsed": 5.53,
+      "agent_result": [
+        {
+          "榜单名称": "免费榜周榜",
+          "收录作品数": 16
+        },
+        {
+          "榜单名称": "免费榜总榜",
+          "收录作品数": 15
+        },
+        {
+          "榜单名称": "免费榜月榜",
+          "收录作品数": 16
+        },
+        {
+          "榜单名称": "完结榜周榜",
+          "收录作品数": 20
+        },
+        {
+          "榜单名称": "完结榜总榜",
+          "收录作品数": 20
+        }
+      ],
+      "expected_result": [
+        {
+          "ranking_name": "热播榜月榜",
+          "cnt": 20
+        },
+        {
+          "ranking_name": "完结榜总榜",
+          "cnt": 20
+        },
+        {
+          "ranking_name": "完结榜月榜",
+          "cnt": 20
+        },
+        {
+          "ranking_name": "完结榜周榜",
+          "cnt": 20
+        },
+        {
+          "ranking_name": "畅销榜总榜",
+          "cnt": 20
+        }
+      ],
+      "agent_sql": "SELECT rl.ranking_name AS 榜单名称, COUNT(ri.id) AS 收录作品数 FROM ranking_list rl LEFT JOIN ranking_item ri ON rl.id = ri.ranking_id GROUP BY rl.id, rl.ranking_name ORDER BY rl.ranking_name",
+      "correct_sql": "SELECT rl.ranking_name, COUNT(*) AS cnt FROM ranking_item ri JOIN ranking_list rl ON ri.ranking_id=rl.id GROUP BY rl.id, rl.ranking_name ORDER BY cnt DESC",
+      "sql_generated": "SELECT rl.ranking_name AS 榜单名称, COUNT(ri.id) AS 收录作品数 FROM ranking_list rl LEFT JOIN ranking_item ri ON rl.id = ri.ranking_id GROUP BY rl.id, rl.ranking_name ORDER BY rl.ranking_name",
+      "sql_corrected": null,
+      "sql_executed": "SELECT rl.ranking_name AS 榜单名称, COUNT(ri.id) AS 收录作品数 FROM ranking_list rl LEFT JOIN ranking_item ri ON rl.id = ri.ranking_id GROUP BY rl.id, rl.ranking_name ORDER BY rl.ranking_name"
+    }
+  ]
+}

@@ -48,6 +48,7 @@ async def generate_sql(state:DataAgentState,runtime:Runtime[DataAgentContext]):
         #
         # """
 
+        writer({"sql": sql})
         logger.info(f"生成的sql语句\n：{sql}")
         return {"sql":sql}
     except Exception as e:

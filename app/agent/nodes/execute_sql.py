@@ -19,7 +19,7 @@ async def execute_sql(state:DataAgentState,runtime:Runtime[DataAgentContext]):
         result = await dw_mysql_repository.execute_sql(sql)
 
         # 输出最终结果
-        writer({"result": result})
+        writer({"result": result, "executed_sql": sql})
         logger.info(f"执行sql成功，结果：{result}")
 
     except Exception as e:

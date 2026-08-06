@@ -41,5 +41,5 @@ es:
 
 
 llm:
-  model_name: deepseek-chat
-  api_key: sk-24b7d9bf39604287ba943d7faf9ff87d
+  model_name: deepseek-v4-flash
+  api_key: sk-8ea2384b482b47e8828f7b4bc3d2dfe6

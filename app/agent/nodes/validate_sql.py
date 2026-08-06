@@ -17,9 +17,11 @@ async def validate_sql(state:DataAgentState,runtime:Runtime[DataAgentContext]):
         dw_mysql_repository=runtime.context["dw_mysql_repository"]
         # 校验sql
         await dw_mysql_repository.validate_sql(sql)
+        writer({"sql_validated": sql, "sql_valid": True})
         logger.info("校验sql正确")
         return {"error":None}
     except Exception as e:
+        writer({"sql_validated": sql, "sql_valid": False, "validate_error": str(e)})
         logger.error(f"校验sql异常{str(e)}")
         return {"error":str(e)}
 

@@ -31,6 +31,14 @@ class MetaMysqlRepository:
             return float(value) if value % 1 != 0 else int(value)
         return value
 
+    async def clear_all_tables(self):
+        """清空 meta 库所有知识表（先删关联，再删主表），支持重复执行 build_meta_knowledge"""
+        from sqlalchemy import delete
+        await self.session.execute(delete(ColumnMetricMySQL))
+        await self.session.execute(delete(MetricInfoMySQL))
+        await self.session.execute(delete(ColumnInfoMySQL))
+        await self.session.execute(delete(TableInfoMySQL))
+
     async def save_table_infos(self, table_infos:list[TableInfoMySQL]):
         """
         保存表信息到meta数据库
